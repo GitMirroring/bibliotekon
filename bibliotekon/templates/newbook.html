@@ -23,13 +23,29 @@
 {% from "forms/macros.html" import flash_messages %}
 {% from "forms/macros.html" import modal %}
 
+{% block breadcrumbs %}
+<div class="container-fluid">
+  <div class="row-fluid">
+    <div class="span12">
+      <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">Home</a> <span class="divider">/</span></li>
+        {% if 'change' in info %}
+        <li><a href="{{ url_for('book', book_id=g.idbook) }}">Book</a> <span class="divider">/</span></li>
+        {% endif %}
+        <li class="active">{{ info['breadcrumb'] }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
 {% block content %}
 <!-- The modal to show the message when the book is saved correctly. -->
 {{ modal('modal', 'Book', 'The book have been inserted',
          'You can choose between the next options.',
          [{'href':'/', 'class':'btn', 'label':'Got to home'},
           {'href':'/newbook', 'class':'btn', 'label':'Create a new book'},
-          {'href':'/', 'class':'btn', 'label':'View this book'}]) }}
+          {'href':'/book/'~g.idbook, 'class':'btn', 'label':'View this book'}]) }}
 
 <!-- The contents of the page. -->
 <div class="container-fluid">

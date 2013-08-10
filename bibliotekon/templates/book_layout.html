@@ -21,16 +21,24 @@
 
 {% from "forms/macros.html" import modal %}
 
+{% block breadcrumbs %}
+<div class="container-fluid">
+  <div class="row-fluid">
+    <div class="span12">
+      <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">Home</a> <span class="divider">/</span></li>
+        <li class="active">Book Information</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid">
   <div class="row-fluid">
     <div class="span12">
       <ul class="nav nav-pills">
-        <li>
-          <a href="{{ url_for('book', book_id=book.id) }}">
-            Info
-          </a>
-        </li>
         <li>
           <a href="{{ url_for('changebook', book_id=book.id) }}">
             Change

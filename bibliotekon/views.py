@@ -20,7 +20,7 @@
 import os, shutil
 import errno
 from flask import request, render_template, flash, send_from_directory, redirect
-from flask import url_for
+from flask import url_for, g
 from werkzeug.utils import secure_filename
 from sqlalchemy import and_, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
@@ -85,17 +85,25 @@ def changebook(book_id):
     Get the id of the book to change and show the form to update it.
     """
     ok = False
-    info = {'title':'Change Book', 'label':'Update'}
+    info = {'title':'Change Book', 'label':'Update', 'breadcrumb':'Change Book',
+            'change':True}
+    g.idbook = book_id
     img = None
     form = BookForm(request.form)
     if request.method == 'POST' and form.validate_on_submit():
         try:
             db_session.begin()
             book = db_session.query(Book).get(book_id)
-            old_isbn = book.isbn
-            bookform2book(form, book)
+            old_isbn = book.isbn # We save the current ISBN before get new data
+                                 # from the form.
+
+            bookform2book(form, book) # Get and set the book with the nuew data
+                                      # from the form.
+
             # The cover (is a file)
             file = request.files['cover'] if request.files else None
+            # If user uploaded a file... then we have to delete the older file
+            # and save the new file.
             if file:
                 filename = secure_filename(file.filename)
                 old_cover_path = os.path.join(app.config['APP_FOLDER'],
@@ -140,6 +148,8 @@ def changebook(book_id):
                 else:
                     book.cover = form.hidden_cover.data
                     img = book.cover
+            # If there is not image (file) then we have to delete the older 
+            # possible file and set with None the variables.
             else:
                 path = os.path.join(app.config['APP_FOLDER'],
                                        app.config['UPLOAD_FOLDER'], 
@@ -206,7 +216,7 @@ def newbook():
     Get the form POST and create the new book
     """
     form = BookForm(request.form)
-    info = {'title':'New Book', 'label':'Add Book'}
+    info = {'title':'New Book', 'label':'Add Book', 'breadcrumb':'New Book'}
     img = None
     ok = False
     if request.method == 'POST' and form.validate_on_submit():
@@ -250,6 +260,7 @@ def newbook():
             db_session.begin()
             db_session.add(book)
             db_session.commit()
+            g.idbook = book.id
             ok = True # With that it will show the modal window.
         except IntegrityError, e:
             flash('The book already exist.', 'error')
