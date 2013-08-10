@@ -1,0 +1,270 @@
+# -*- coding: utf-8 -*-
+
+# This file is part of Bibliotekon.
+#
+# Copyright (c) 2013 Román Ginés Martínez Ferrández <rgmf@riseup.net>
+#
+# Bibliotekon is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# Bibliotekon is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Foobar. If not, see <http://www.gnu.org/licenses/>.
+
+import os, shutil
+import errno
+from flask import request, render_template, flash, send_from_directory, redirect
+from flask import url_for
+from werkzeug.utils import secure_filename
+from sqlalchemy import and_, func
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from bibliotekon import app
+from bibliotekon.forms import BookForm
+from bibliotekon.models import Book, Format, Publisher, Subject, Author
+from bibliotekon.models import Bookshop, BookReaded, Purchased
+from bibliotekon.auth.lib import login_required
+from bibliotekon.db.database import db_session, init_db
+from bibliotekon.util.file import make_sure_path_exists, allowed_file
+from bibliotekon.common import bookform2book
+
+
+@app.route('/book/<int:book_id>')
+def book(book_id):
+    """The book view (details).
+
+    Get the id of the book and show it.
+    """
+    book = Book.query.get(book_id)
+    return render_template('book.html', book=book)
+
+
+@app.route('/delbook/<int:book_id>', methods=['GET', 'POST'])
+@login_required
+def delbook(book_id):
+    """the delete book view.
+
+    Get the id of the book and delete it.
+    """
+    try:
+        db_session.begin()
+        book = Book.query.get(book_id)
+        if book.cover:
+            shutil.rmtree(os.path.join(app.config['APP_FOLDER'],
+                                       app.config['UPLOAD_FOLDER'],
+                                       app.config['COVER_SUBFOLDER'],
+                                       book.isbn))
+        db_session.delete(book)
+        db_session.commit()
+        flash('The book has been deleted', 'success')
+    except SQLAlchemyError, e:
+        flash('There have been a database error.', 'error')
+        app.logger.error('There have been a database error: %s' % e)
+        db_session.rollback()
+    except IOError, e:
+        flash('There have been an error deleting the cover image.', 'error')
+        app.logger.error('There have been an error deleting the cover image: %s' % e)
+        db_session.rollback()
+    except Exception, e:
+        flash('There have been a weird error.', 'error')
+        app.logger.error('There have been a weird error: %s' % e)
+        db_session.rollback()
+    return redirect(url_for('index'))
+
+
+@app.route('/changebook/<int:book_id>', methods=['GET', 'POST'])
+@login_required
+def changebook(book_id):
+    """Change book view.
+
+    Get the id of the book to change and show the form to update it.
+    """
+    ok = False
+    info = {'title':'Change Book', 'label':'Update'}
+    img = None
+    form = BookForm(request.form)
+    if request.method == 'POST' and form.validate_on_submit():
+        try:
+            db_session.begin()
+            book = db_session.query(Book).get(book_id)
+            old_isbn = book.isbn
+            bookform2book(form, book)
+            # The cover (is a file)
+            file = request.files['cover'] if request.files else None
+            if file:
+                filename = secure_filename(file.filename)
+                old_cover_path = os.path.join(app.config['APP_FOLDER'],
+                                          app.config['UPLOAD_FOLDER'], 
+                                          app.config['COVER_SUBFOLDER'],
+                                          old_isbn)
+                cover_path = os.path.join(app.config['APP_FOLDER'],
+                                          app.config['UPLOAD_FOLDER'], 
+                                          app.config['COVER_SUBFOLDER'],
+                                          book.isbn)
+                if os.path.exists(old_cover_path):
+                    shutil.rmtree(old_cover_path)
+                cover_filename_path = os.path.join(cover_path, filename)
+                make_sure_path_exists(cover_path)
+                file.save(cover_filename_path)
+                img = os.path.join('/',
+                                   app.config['UPLOAD_FOLDER'], 
+                                   app.config['COVER_SUBFOLDER'],
+                                   book.isbn,
+                                   filename)
+                book.cover = img
+            # If the user does not upload a new image then the current image
+            # information is in the form hidden field.
+            elif form.hidden_cover.data:
+                if old_isbn != book.isbn:
+                    filename = form.hidden_cover.data.split('/')[-1]
+                    old_cover_path = os.path.join(app.config['APP_FOLDER'],
+                                                  app.config['UPLOAD_FOLDER'], 
+                                                  app.config['COVER_SUBFOLDER'],
+                                                  old_isbn)
+                    cover_path = os.path.join(app.config['APP_FOLDER'],
+                                              app.config['UPLOAD_FOLDER'], 
+                                              app.config['COVER_SUBFOLDER'],
+                                              book.isbn)
+                    shutil.move(old_cover_path, cover_path)
+                    img = os.path.join('/',
+                                       app.config['UPLOAD_FOLDER'], 
+                                       app.config['COVER_SUBFOLDER'],
+                                       book.isbn,
+                                       filename)
+                    book.cover = img
+                else:
+                    book.cover = form.hidden_cover.data
+                    img = book.cover
+            else:
+                path = os.path.join(app.config['APP_FOLDER'],
+                                       app.config['UPLOAD_FOLDER'], 
+                                       app.config['COVER_SUBFOLDER'],
+                                       old_isbn)
+                if os.path.exists(path):
+                    shutil.rmtree(path)
+                filename = None
+                img = None
+            db_session.merge(book)
+            db_session.commit()
+            ok = True
+        except IntegrityError, e:
+            flash('The book already exist.', 'error')
+            app.logger.exception('The book already exist: %s' % e)
+            db_session.rollback()
+        except SQLAlchemyError, e:
+            flash('There have been a database error.', 'error')
+            app.logger.error('There have been a database error: %s' % e)
+            db_session.rollback()
+        except IOError, e:
+            flash('There was an error uploading the cover.', 'warning')
+            app.logger.exception('There was an error uploading the cover: %s' % e)
+            ok = False
+            db_session.rollback()
+            return render_template('newbook.html', form=form, img=img, ok=ok, info=info)
+    else:
+        book = Book.query.get(book_id)
+
+        form.cover.data = book.cover
+        form.title.data = book.title
+        form.isbn.data = book.isbn
+        form.description.data = book.description
+        form.format.data = book.br_format.name if book.br_format else ''
+        form.subject.data = ', '.join([ b.name for b in book.subjects ]) \
+            if book.subjects else ''
+        form.pages.data = book.pages
+        form.author.data = '; '.join([ a.surname + ', ' + a.name \
+                                           for a in book.authors ])
+        form.publisher.data = book.br_publisher.name \
+            if book.br_publisher else ''
+
+        for br in book.bookreaded:
+            form.start.data = br.start
+            form.finish.data = br.finish
+            form.opinion.data = br.opinion
+            form.valoration.data = br.valoration
+            for pur in book.bookreaded[0].purchased:
+                form.price.data = pur.price
+                form.purchased.data = pur.purchased
+                if pur.br_purchasedbookshop:
+                    form.bookshop.data = pur.br_purchasedbookshop.name
+
+        img = book.cover
+        ok = False
+    return render_template('newbook.html', form=form, img=img, ok=ok, info=info)
+
+
+@app.route('/newbook', methods=['GET', 'POST'])
+@login_required
+def newbook():
+    """The new book view.
+
+    Get the form POST and create the new book
+    """
+    form = BookForm(request.form)
+    info = {'title':'New Book', 'label':'Add Book'}
+    img = None
+    ok = False
+    if request.method == 'POST' and form.validate_on_submit():
+        book = Book()
+        result = bookform2book(form, book)
+        
+        # The cover (is a file)
+        try:
+            file = request.files['cover']
+            if file and allowed_file(file.filename):
+                filename = secure_filename(file.filename)
+                cover_path = os.path.join(app.config['APP_FOLDER'],
+                                          app.config['UPLOAD_FOLDER'], 
+                                          app.config['COVER_SUBFOLDER'],
+                                          book.isbn)
+                cover_filename_path = os.path.join(cover_path, filename)
+                make_sure_path_exists(cover_path)
+                file.save(cover_filename_path)
+                book.cover = os.path.join('/',
+                                          app.config['UPLOAD_FOLDER'], 
+                                          app.config['COVER_SUBFOLDER'],
+                                          book.isbn,
+                                          filename)
+                img = book.cover
+            elif form.hidden_cover.data:
+                book.cover = form.hidden_cover.data
+                img = book.cover
+            else:
+                book.cover = None
+        except Exception, e:
+            flash('There was an error uploading the cover.', 'warning')
+            app.logger.exception('There was an error uploading the cover: %s' % e)
+            book.cover = None
+            ok = False
+            return render_template('newbook.html', form=form, img=img, ok=ok)
+
+        # Inserting... if all was good...
+        if not result:
+            return render_template('newbook.html', form=form, img=img, ok=ok)
+        try:
+            db_session.begin()
+            db_session.add(book)
+            db_session.commit()
+            ok = True # With that it will show the modal window.
+        except IntegrityError, e:
+            flash('The book already exist.', 'error')
+            app.logger.exception('The book already exist: %s' % e)
+            db_session.rollback()
+        except SQLAlchemyError, e:
+            flash('There have been a database error.', 'error')
+            app.logger.error('There have been a database error: %s' % e)
+            db_session.rollback()
+        except Exception, e:
+            flash('There have been a weird error.', 'error')
+            app.logger.error('There have been a weird error: %s' % e)
+            db_session.rollback()
+
+    # We need img data to reload the image into form when an error is raised and
+    # it shows the form again. The ok parameter is to say to the view if this book
+    # was inserted correctly and it will show a modal with information.
+    return render_template('newbook.html', form=form, img=img, ok=ok, info=info)

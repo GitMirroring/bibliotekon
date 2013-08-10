@@ -1,0 +1,170 @@
+{#
+# This file is part of Bibliotekon.
+#
+# Copyright (c) 2013 Román Ginés Martínez Ferrández <rgmf@riseup.net>
+#
+# Bibliotekon is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# Bibliotekon is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Foobar. If not, see <http://www.gnu.org/licenses/>.
+#}
+
+{% extends "layout.html" %}
+
+{% from "forms/macros.html" import with_errors %}
+{% from "forms/macros.html" import flash_messages %}
+{% from "forms/macros.html" import modal %}
+
+{% block content %}
+<!-- The modal to show the message when the book is saved correctly. -->
+{{ modal('modal', 'Book', 'The book have been inserted',
+         'You can choose between the next options.',
+         [{'href':'/', 'class':'btn', 'label':'Got to home'},
+          {'href':'/newbook', 'class':'btn', 'label':'Create a new book'},
+          {'href':'/', 'class':'btn', 'label':'View this book'}]) }}
+
+<!-- The contents of the page. -->
+<div class="container-fluid">
+  <div class="row-fluid">
+    <div class="span12">
+      <h2>{{ info['title'] }}</h2>
+
+      {{ with_errors(form.title) }}
+      {{ with_errors(form.isbn) }}
+      {{ with_errors(form.format) }}
+      {{ with_errors(form.subject) }}
+      {{ with_errors(form.pages) }}
+      {{ with_errors(form.author) }}
+      {{ with_errors(form.publisher) }}
+      {{ with_errors(form.bookshop) }}
+      {{ with_errors(form.description) }}
+      {{ with_errors(form.start) }}
+      {{ with_errors(form.finish) }}
+      {{ with_errors(form.opinion) }}
+      {{ with_errors(form.valoration) }}
+      {{ with_errors(form.price) }}
+      {{ with_errors(form.purchased) }}
+      {{ flash_messages(get_flashed_messages(with_categories=True)) }}
+
+      <form method="POST" action="" enctype="multipart/form-data"
+            class="form-horizontal form">
+        <div class="row-fluid">
+          <div class="span2">
+            {{ form.csrf_token }}
+
+            {% if img %}
+            <div class="fileupload fileupload-exists" data-provides="fileupload">
+              <div class="fileupload-new thumbnail">
+                <img src="{{ url_for('static', filename='img/no_image_200x150.png') }}" />
+              </div>
+              <div class="fileupload-preview fileupload-exists thumbnail" style="max-width: 200px; max-height: 150px; line-height: 20px;">
+                <img style="max-height: 150px" src="{{ img }}" />
+              </div>
+              <div>
+                <span class="btn btn-file">
+                  <span class="fileupload-new">Select image</span>
+                  <span class="fileupload-exists">Change</span>
+                  {{ form.cover(class="input-block-level") }}
+                  {{ form.hidden_cover(value=img, id='hidden_cover') }}
+                </span>
+                <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">Remove</a>
+              </div>
+            </div>
+
+            {% else %}
+            <div class="fileupload fileupload-new" data-provides="fileupload">
+              <div class="fileupload-new thumbnail">
+                <img src="{{ url_for('static', filename='img/no_image_200x150.png') }}" />
+              </div>
+              <div class="fileupload-preview fileupload-exists thumbnail" style="max-width: 200px; max-height: 150px; line-height: 20px;"></div>
+              <div>
+                <span class="btn btn-file">
+                  <span class="fileupload-new">Select image</span>
+                  <span class="fileupload-exists">Change</span>
+                  {{ form.cover(class="input-block-level") }}
+                </span>
+                <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">Remove</a>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="span5">
+            {{ form.title(class="input-block-level", placeholder="Title") }}
+            {{ form.isbn(class="input-block-level", placeholder="ISBN") }}
+            {{ form.format(class="input-block-level", placeholder="Format") }}
+            {{ form.subject(class="input-block-level", placeholder="Subject") }}
+            {{ form.pages(class="input-block-level", placeholder="Pages") }}
+            {{ form.author(class="input-block-level", placeholder="Author") }}
+            {{ form.publisher(class="input-block-level", placeholder="Publisher") }}
+            {{ form.description(class="input-block-level", placeholder="Description") }}
+          </div>
+          
+          <div class="span5">
+            {{ form.purchased(class="input-block-level", placeholder="Purchased date") }}
+            {{ form.bookshop(class="input-block-level", placeholder="Purchased bookshop") }}
+            {{ form.price(class="input-block-level", placeholder="Price") }}
+            {{ form.start(class="input-block-level", placeholder="Read start") }}
+            {{ form.finish(class="input-block-level", placeholder="Read finish") }}
+            {{ form.opinion(class="input-block-level", placeholder="Opinion") }}
+            {{ form.valoration(class="input-block-level", placeholder="Valoration") }}
+          </div>
+        </div>
+        <button type="submit" value="Login" class="btn btn-medium">
+          {{ info['label'] }}
+        </button>
+      </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+/*
+@licstart  The following is the entire license notice for the 
+JavaScript code in this page.
+
+Copyright (C) 2013 Román Ginés Martínez Ferrández <rgmf@riseup.net>
+
+The JavaScript code in this page is free software: you can
+redistribute it and/or modify it under the terms of the GNU
+General Public License (GNU GPL) as published by the Free Software
+Foundation, either version 3 of the License, or (at your option)
+any later version.  The code is distributed WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU GPL for more details.
+
+As additional permission under GNU GPL version 3 section 7, you
+may distribute non-source (e.g., minimized or compacted) forms of
+that code without the copy of the GNU GPL normally required by
+section 4, provided you include this license notice and a URL
+through which recipients can access the Corresponding Source.
+
+@licend  The above is the entire license notice
+for the JavaScript code in this page.
+*/
+</script>
+<script>
+{% if ok:  %}
+$(function (){
+  $("#modal").modal();
+});
+{% endif %}
+
+$(document).ready(function(){
+  $('#title').focus();
+
+  $('#remove-btn').on('click', function(){
+    $('#hidden_cover').val('')
+  });
+});
+</script>
+{% endblock %}

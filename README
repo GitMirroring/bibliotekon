@@ -1,0 +1,6 @@
+He instalado:
+- python
+- flask
+- python-mysqldb
+- python-flaskext.wtf (extensión WTForm de flask - flask.ext.wtf
+- py-bcrypt (apt-get install python-bcrypt)
