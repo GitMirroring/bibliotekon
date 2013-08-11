@@ -33,6 +33,10 @@
           filename='bootstrap/css/bootstrap-responsive.min.css') 
           }}">
     <link rel="stylesheet"
+          href="{{ 
+          url_for('static', filename='js/ui/themes/base/jquery.ui.all.css') 
+          }}">
+    <link rel="stylesheet"
           href="{{ url_for('static', filename='css/styles.css') }}">
     <!-- You can put things into head -->
     {% block head %}{% endblock %}

@@ -125,11 +125,11 @@
           </div>
           
           <div class="span5">
-            {{ form.purchased(class="input-block-level", placeholder="Purchased date") }}
+            {{ form.purchased(class="input-block-level datepicker", placeholder="Purchased date") }}
             {{ form.bookshop(class="input-block-level", placeholder="Purchased bookshop") }}
             {{ form.price(class="input-block-level", placeholder="Price") }}
-            {{ form.start(class="input-block-level", placeholder="Read start") }}
-            {{ form.finish(class="input-block-level", placeholder="Read finish") }}
+            {{ form.start(class="input-block-level datepicker", placeholder="Read start") }}
+            {{ form.finish(class="input-block-level datepicker", placeholder="Read finish") }}
             {{ form.opinion(class="input-block-level", placeholder="Opinion") }}
             {{ form.valoration(class="input-block-level", placeholder="Valoration") }}
           </div>
@@ -143,6 +143,7 @@
 {% endblock %}
 
 {% block script %}
+
 <script>
 /*
 @licstart  The following is the entire license notice for the 
@@ -168,6 +169,8 @@ through which recipients can access the Corresponding Source.
 for the JavaScript code in this page.
 */
 </script>
+<script src="{{ url_for('static', filename='js/ui/jquery.ui.core.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/jquery.ui.datepicker.js') }}"></script>
 <script>
 {% if ok:  %}
 $(function (){
@@ -180,6 +183,13 @@ $(document).ready(function(){
 
   $('#remove-btn').on('click', function(){
     $('#hidden_cover').val('')
+  });
+});
+
+$(function() {
+  $(".datepicker").datepicker({
+    changeMonth: true,
+    changeYear: true
   });
 });
 </script>

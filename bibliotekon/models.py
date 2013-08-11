@@ -20,6 +20,7 @@
 from sqlalchemy import Column, Integer, String, Text, ForeignKey, Date, Float
 from sqlalchemy import UniqueConstraint, Table
 from sqlalchemy.orm import relationship, backref
+from bibliotekon.auth.models import CoreUser
 from bibliotekon.db.database import Base
 
 
@@ -49,6 +50,10 @@ book_subject = Table('book_subject', Base.metadata,
                      Column('book', Integer, ForeignKey('book.id')),
                      Column('subject', Integer, ForeignKey('subject.id')))
 
+user_book = Table('user_book', Base.metadata,
+                  Column('book', Integer, ForeignKey('book.id')),
+                  Column('core_user', Integer, ForeignKey('core_user.id')))
+
 
 class Book(Base):
     __tablename__ = 'book'
@@ -65,6 +70,7 @@ class Book(Base):
 
     authors = relationship('Author', secondary=book_author, backref="br_books")
     subjects = relationship('Subject', secondary=book_subject, backref="br_books")
+    users = relationship('CoreUser', secondary=user_book, backref="br_books")
     bookreaded = relationship('BookReaded', backref='br_book', lazy='dynamic',
                               uselist=False, cascade='merge, save-update, delete')
     bookwishlist = relationship('BookWishlist', backref='br_book', lazy='dynamic',

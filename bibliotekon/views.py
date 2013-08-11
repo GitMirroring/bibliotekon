@@ -20,7 +20,7 @@
 import os, shutil
 import errno
 from flask import request, render_template, flash, send_from_directory, redirect
-from flask import url_for, g
+from flask import url_for, g, session
 from werkzeug.utils import secure_filename
 from sqlalchemy import and_, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
@@ -32,6 +32,7 @@ from bibliotekon.auth.lib import login_required
 from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
 from bibliotekon.common import bookform2book
+from bibliotekon.auth.models import CoreUser
 
 
 @app.route('/book/<int:book_id>')
@@ -222,6 +223,9 @@ def newbook():
     if request.method == 'POST' and form.validate_on_submit():
         book = Book()
         result = bookform2book(form, book)
+        # Whose is this book?
+        core_user = CoreUser.query.get(session['user_id'])
+        book.users.append(core_user)
         
         # The cover (is a file)
         try:
