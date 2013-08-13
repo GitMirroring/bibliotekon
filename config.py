@@ -24,6 +24,12 @@
 DEBUG = True
 SECRET_KEY = ''
 
+# The languages for i18n and l10n with Flask-Babel.
+LANGUAGES = {
+    'en': 'English',
+    'es': 'Español'
+    }
+
 # The application folder (relative path from run.py file).
 APP_FOLDER = 'bibliotekon'
 

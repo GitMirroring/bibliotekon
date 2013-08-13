@@ -13,47 +13,47 @@
 
   <div class="span5">
     <div class="item">ISBN: {{ book.isbn }}</div>
-    <div class="item">Format: {{ book.br_format.name if book.br_format.name }}</div>
+    <div class="item">{{ _('Format') }}: {{ book.br_format.name if book.br_format.name }}</div>
     <div class="item">
-      Subject:
+      {{ _('Subject') }}:
       {% for subject in book.subjects %} 
         <span class="badge">{{ subject.name }}</span>
       {% endfor %}</div>
-    <div class="item">Pages: {{ book.pages if book.pages }}</div>
+    <div class="item">{{ _('Pages') }}: {{ book.pages if book.pages }}</div>
     <div class="item">
-      Author: 
+      {{ _('Author') }}: 
       {% for author in book.authors %}
         <span class="badge badge-inverse">{{ author.name }} {{ author.surname }}</span>
       {% endfor %}
     </div>
-    <div class="item">Publisher: {{ book.br_publisher.name }}</div>
-    <div class="item">Description: {{ book.description if book.description }}</div>
+    <div class="item">{{ _('Publisher') }}: {{ book.br_publisher.name }}</div>
+    <div class="item">{{ _('Description') }}: {{ book.description if book.description }}</div>
   </div>
 
   <div class="span5">
       {% for readed in book.bookreaded %}
         {% for purchased in readed.purchased %}
           <div class="item">
-            Purchased date: {{ purchased.purchased }}
+            {{ _('Purchased date') }}: {{ purchased.purchased }}
           </div>
           <div class="item">
-            Purchased bookshop: {{ purchased.br_purchasedbookshop.name }}
+            {{ _('Purchased bookshop') }}: {{ purchased.br_purchasedbookshop.name }}
           </div>
           <div class="item">
-            Price: {{ purchased.purchased }}
+            {{ _('Price') }}: {{ purchased.purchased }}
           </div>
         {% endfor %}
         <div class="item">
-          Read start: {{ readed.start }}
+          {{ _('Read start') }}: {{ readed.start }}
         </div>
         <div class="item">
-          Read finish: {{ readed.finish }}
+          {{ _('Read finish') }}: {{ readed.finish }}
         </div>
         <div class="item">
-          Opinion: {{ readed.opinion }}
+          {{ _('Opinion') }}: {{ readed.opinion }}
         </div>
         <div class="item">
-          Valoration: {{ readed.valoration }}
+          {{ _('Valoration') }}: {{ readed.valoration }}
         </div>
       {% endfor %}
   </div>

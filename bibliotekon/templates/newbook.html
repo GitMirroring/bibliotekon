@@ -30,7 +30,7 @@
       <ul class="breadcrumb">
         <li><a href="{{ url_for('index') }}">Home</a> <span class="divider">/</span></li>
         {% if 'change' in info %}
-        <li><a href="{{ url_for('book', book_id=g.idbook) }}">Book</a> <span class="divider">/</span></li>
+        <li><a href="{{ url_for('book', book_id=g.idbook) }}">{{ _('Book') }}</a> <span class="divider">/</span></li>
         {% endif %}
         <li class="active">{{ info['breadcrumb'] }}</li>
       </ul>
@@ -41,11 +41,11 @@
 
 {% block content %}
 <!-- The modal to show the message when the book is saved correctly. -->
-{{ modal('modal', 'Book', 'The book have been inserted',
-         'You can choose between the next options.',
-         [{'href':'/', 'class':'btn', 'label':'Got to home'},
-          {'href':'/newbook', 'class':'btn', 'label':'Create a new book'},
-          {'href':'/book/'~g.idbook, 'class':'btn', 'label':'View this book'}]) }}
+{{ modal('modal', _('Book'), _('The book have been inserted'),
+         _('You can choose between the next options.'),
+         [{'href':'/', 'class':'btn', 'label':_('Got to home')},
+          {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
+          {'href':'/book/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
 
 <!-- The contents of the page. -->
 <div class="container-fluid">
@@ -86,12 +86,12 @@
               </div>
               <div>
                 <span class="btn btn-file">
-                  <span class="fileupload-new">Select image</span>
-                  <span class="fileupload-exists">Change</span>
+                  <span class="fileupload-new">{{ _('Select image') }}</span>
+                  <span class="fileupload-exists">{{ _('Change') }}</span>
                   {{ form.cover(class="input-block-level") }}
                   {{ form.hidden_cover(value=img, id='hidden_cover') }}
                 </span>
-                <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">Remove</a>
+                <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">{{ _('Remove') }}</a>
               </div>
             </div>
 
@@ -103,35 +103,35 @@
               <div class="fileupload-preview fileupload-exists thumbnail" style="max-width: 200px; max-height: 150px; line-height: 20px;"></div>
               <div>
                 <span class="btn btn-file">
-                  <span class="fileupload-new">Select image</span>
-                  <span class="fileupload-exists">Change</span>
+                  <span class="fileupload-new">{{ _('Select image') }}</span>
+                  <span class="fileupload-exists">{{ _('Change') }}</span>
                   {{ form.cover(class="input-block-level") }}
                 </span>
-                <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">Remove</a>
+                <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">{{ _('Remove') }}</a>
               </div>
             </div>
             {% endif %}
           </div>
 
           <div class="span5">
-            {{ form.title(class="input-block-level", placeholder="Title") }}
-            {{ form.isbn(class="input-block-level", placeholder="ISBN") }}
-            {{ form.format(class="input-block-level", placeholder="Format") }}
-            {{ form.subject(class="input-block-level", placeholder="Subject") }}
-            {{ form.pages(class="input-block-level", placeholder="Pages") }}
-            {{ form.author(class="input-block-level", placeholder="Author") }}
-            {{ form.publisher(class="input-block-level", placeholder="Publisher") }}
-            {{ form.description(class="input-block-level", placeholder="Description") }}
+            {{ form.title(class="input-block-level", placeholder=_("Title")) }}
+            {{ form.isbn(class="input-block-level", placeholder=_("ISBN")) }}
+            {{ form.format(class="input-block-level", placeholder=_("Format")) }}
+            {{ form.subject(class="input-block-level", placeholder=_("Subject")) }}
+            {{ form.pages(class="input-block-level", placeholder=_("Pages")) }}
+            {{ form.author(class="input-block-level", placeholder=_("Author")) }}
+            {{ form.publisher(class="input-block-level", placeholder=_("Publisher")) }}
+            {{ form.description(class="input-block-level", placeholder=_("Description")) }}
           </div>
           
           <div class="span5">
-            {{ form.purchased(class="input-block-level datepicker", placeholder="Purchased date") }}
-            {{ form.bookshop(class="input-block-level", placeholder="Purchased bookshop") }}
-            {{ form.price(class="input-block-level", placeholder="Price") }}
-            {{ form.start(class="input-block-level datepicker", placeholder="Read start") }}
-            {{ form.finish(class="input-block-level datepicker", placeholder="Read finish") }}
-            {{ form.opinion(class="input-block-level", placeholder="Opinion") }}
-            {{ form.valoration(class="input-block-level", placeholder="Valoration") }}
+            {{ form.purchased(class="input-block-level datepicker", placeholder=_("Purchased date")) }}
+            {{ form.bookshop(class="input-block-level", placeholder=_("Purchased bookshop")) }}
+            {{ form.price(class="input-block-level", placeholder=_("Price")) }}
+            {{ form.start(class="input-block-level datepicker", placeholder=_("Read start")) }}
+            {{ form.finish(class="input-block-level datepicker", placeholder=_("Read finish")) }}
+            {{ form.opinion(class="input-block-level", placeholder=_("Opinion")) }}
+            {{ form.valoration(class="input-block-level", placeholder=_("Valoration")) }}
           </div>
         </div>
         <button type="submit" value="Login" class="btn btn-medium">

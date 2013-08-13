@@ -21,7 +21,9 @@ import logging
 from logging.handlers import RotatingFileHandler
 from flask import Flask, flash
 from flask import render_template, session
+from flask.ext.babel import Babel
 from datetime import timedelta
+from config import LANGUAGES
 
 app = Flask(__name__)
 app.config.from_object('config')
@@ -32,6 +34,10 @@ from bibliotekon.views import *
 app.register_blueprint(authMod)
 
 
+# The i18n and l10n with Flask-Babel
+babel = Babel(app)
+
+
 # The logging
 file_handler = RotatingFileHandler(filename="app.log", maxBytes=100000,
                                    backupCount=5)
@@ -39,6 +45,11 @@ file_handler.setLevel(logging.DEBUG)
 formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 file_handler.setFormatter(formatter)
 app.logger.addHandler(file_handler)
+
+
+@babel.localeselector
+def get_locale():
+    return request.accept_languages.best_match(LANGUAGES.keys())
 
 
 @app.errorhandler(404)

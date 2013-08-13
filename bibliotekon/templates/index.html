@@ -38,7 +38,7 @@
              class="thumbnail well">
             <img src="{{ book.cover if book.cover else 'static/img/no_image_400x300_t.png' }}" alt="{{ book.title }}">
             <h3>{{ book.title }}</h3>
-            <p>{{ book.description if book.description else 'There are not description' }}</p>
+            <p>{{ book.description if book.description else _('There is not description for this book') }}</p>
           </a>
         </li>
         {% endfor %}

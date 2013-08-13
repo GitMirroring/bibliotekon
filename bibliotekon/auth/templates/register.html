@@ -71,13 +71,13 @@ $(document).ready(function(){
 
       <form method="POST" action="" class="form-horizontal form-signin">
         {{ form.csrf_token }}
-        <h2>Sign up</h2>
-        {{ form.username(class="input-block-level", placeholder="Username") }}
-        {{ form.email(class="input-block-level", placeholder="E-mail") }}
-        {{ form.passwd(class="input-block-level", placeholder="Password") }}
-        {{ form.name(class="input-block-level", placeholder="Name") }}
-        {{ form.lname(class="input-block-level", placeholder="Last Name") }}
-        <button type="submit" value="Sign up" class="btn btn-large">Sign up</button>
+        <h2>{{ _('Sign up') }}</h2>
+        {{ form.username(class="input-block-level", placeholder=_("Username")) }}
+        {{ form.email(class="input-block-level", placeholder=_("E-mail")) }}
+        {{ form.passwd(class="input-block-level", placeholder=_("Password")) }}
+        {{ form.name(class="input-block-level", placeholder=_("Name")) }}
+        {{ form.lname(class="input-block-level", placeholder=_("Last Name")) }}
+        <button type="submit" value="Sign up" class="btn btn-large">{{ _('Sign up') }}</button>
       </form>
     </div>
   </div>

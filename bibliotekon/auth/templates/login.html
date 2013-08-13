@@ -66,10 +66,10 @@ $(document).ready(function(){
 
       <form method="POST" action="" class="form-horizontal form-signin">
         {{ form.csrf_token }}
-        <h2>Please, sign in</h2>
-        {{ form.username(class="input-block-level", placeholder="Username or e-mail") }}
-        {{ form.passwd(class="input-block-level", placeholder="Password") }}
-        <button type="submit" value="Login" class="btn btn-large">Sign in</button>
+        <h2>{{ _('Please, sign in') }}</h2>
+        {{ form.username(class="input-block-level", placeholder=_("Username or e-mail")) }}
+        {{ form.passwd(class="input-block-level", placeholder=_("Password")) }}
+        <button type="submit" value="Login" class="btn btn-large">{{ _('Sign in') }}</button>
       </form>
     </div>
   </div>

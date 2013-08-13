@@ -21,6 +21,7 @@ import os, shutil
 import errno
 from flask import request, render_template, flash, send_from_directory, redirect
 from flask import url_for, g, session
+from flask.ext.babel import gettext
 from werkzeug.utils import secure_filename
 from sqlalchemy import and_, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
@@ -62,17 +63,17 @@ def delbook(book_id):
                                        book.isbn))
         db_session.delete(book)
         db_session.commit()
-        flash('The book has been deleted', 'success')
+        flash(gettext('The book has been deleted'), 'success')
     except SQLAlchemyError, e:
-        flash('There have been a database error.', 'error')
+        flash(gettext('There have been a database error.'), 'error')
         app.logger.error('There have been a database error: %s' % e)
         db_session.rollback()
     except IOError, e:
-        flash('There have been an error deleting the cover image.', 'error')
+        flash(gettext('There have been an error deleting the cover image.'), 'error')
         app.logger.error('There have been an error deleting the cover image: %s' % e)
         db_session.rollback()
     except Exception, e:
-        flash('There have been a weird error.', 'error')
+        flash(gettext('There have been a weird error.'), 'error')
         app.logger.error('There have been a weird error: %s' % e)
         db_session.rollback()
     return redirect(url_for('index'))
@@ -86,8 +87,8 @@ def changebook(book_id):
     Get the id of the book to change and show the form to update it.
     """
     ok = False
-    info = {'title':'Change Book', 'label':'Update', 'breadcrumb':'Change Book',
-            'change':True}
+    info = {'title':gettext('Change Book'), 'label':gettext('Update'),
+            'breadcrumb':gettext('Change Book'), 'change':True}
     g.idbook = book_id
     img = None
     form = BookForm(request.form)
@@ -164,15 +165,15 @@ def changebook(book_id):
             db_session.commit()
             ok = True
         except IntegrityError, e:
-            flash('The book already exist.', 'error')
+            flash(gettext('The book already exist.'), 'error')
             app.logger.exception('The book already exist: %s' % e)
             db_session.rollback()
         except SQLAlchemyError, e:
-            flash('There have been a database error.', 'error')
+            flash(gettext('There have been a database error.'), 'error')
             app.logger.error('There have been a database error: %s' % e)
             db_session.rollback()
         except IOError, e:
-            flash('There was an error uploading the cover.', 'warning')
+            flash(gettext('There was an error uploading the cover.'), 'warning')
             app.logger.exception('There was an error uploading the cover: %s' % e)
             ok = False
             db_session.rollback()
@@ -217,7 +218,8 @@ def newbook():
     Get the form POST and create the new book
     """
     form = BookForm(request.form)
-    info = {'title':'New Book', 'label':'Add Book', 'breadcrumb':'New Book'}
+    info = {'title':gettext('New Book'), 'label':gettext('Add Book'),
+            'breadcrumb':gettext('New Book')}
     img = None
     ok = False
     if request.method == 'POST' and form.validate_on_submit():
@@ -251,7 +253,7 @@ def newbook():
             else:
                 book.cover = None
         except Exception, e:
-            flash('There was an error uploading the cover.', 'warning')
+            flash(gettext('There was an error uploading the cover.'), 'warning')
             app.logger.exception('There was an error uploading the cover: %s' % e)
             book.cover = None
             ok = False
@@ -267,15 +269,15 @@ def newbook():
             g.idbook = book.id
             ok = True # With that it will show the modal window.
         except IntegrityError, e:
-            flash('The book already exist.', 'error')
+            flash(gettext('The book already exist.'), 'error')
             app.logger.exception('The book already exist: %s' % e)
             db_session.rollback()
         except SQLAlchemyError, e:
-            flash('There have been a database error.', 'error')
+            flash(gettext('There have been a database error.'), 'error')
             app.logger.error('There have been a database error: %s' % e)
             db_session.rollback()
         except Exception, e:
-            flash('There have been a weird error.', 'error')
+            flash(gettext('There have been a weird error.'), 'error')
             app.logger.error('There have been a weird error: %s' % e)
             db_session.rollback()
 

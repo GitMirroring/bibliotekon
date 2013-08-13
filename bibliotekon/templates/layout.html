@@ -60,16 +60,16 @@
             <ul class="nav pull-left">
               <li><a href="/">Home</a></li>
               {% if session['user_id'] %}
-              <li><a href="{{ url_for('newbook') }}">New book</a></li>
+              <li><a href="{{ url_for('newbook') }}">{{ _('New book') }}</a></li>
               {% endif %}
             </ul>
             <ul class="nav pull-right">
               {% if session['user_id'] %}
               <li><a href="">{{ session['username'] }}</a></li>
-              <li><a href="{{ url_for('logout') }}">Logout</a></li>
+              <li><a href="{{ url_for('logout') }}">{{ _('Logout') }}</a></li>
               {% else %}
-              <li><a href="{{ url_for('login') }}">Login</a></li>
-              <li><a href="{{ url_for('register') }}">Register</a></li>
+              <li><a href="{{ url_for('login') }}">{{ _('Login') }}</a></li>
+              <li><a href="{{ url_for('register') }}">{{ _('Register') }}</a></li>
               {% endif %}
             </ul>
             {% endblock %}

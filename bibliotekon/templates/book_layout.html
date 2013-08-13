@@ -27,7 +27,7 @@
     <div class="span12">
       <ul class="breadcrumb">
         <li><a href="{{ url_for('index') }}">Home</a> <span class="divider">/</span></li>
-        <li class="active">Book Information</li>
+        <li class="active">{{ _('Book Information') }}</li>
       </ul>
     </div>
   </div>
@@ -41,22 +41,22 @@
       <ul class="nav nav-pills">
         <li>
           <a href="{{ url_for('changebook', book_id=book.id) }}">
-            Change
+            {{ _('Change') }}
           </a>
         </li>
         <li>
           <a href="#" class="delete">
-            Delete
+            {{ _('Delete') }}
           </a>
         </li>
       </ul>
       <!-- The modal to show the message when a user click on delete button -->
-      {{ modal('modal', 'Book', 'Do you like to delete the book?',
-               'The book will be delete, are you sure?',
+      {{ modal('modal',  _('Book'), _('Do you like to delete the book?'),
+               _('The book will be delete, are you sure?'),
                [{'href':'#',
-                 'class':'btn btn-close', 'data-dismiss':'modal', 'label':'Cancel'},
+                 'class':'btn btn-close', 'data-dismiss':'modal', 'label': _('Cancel')},
                 {'href':url_for('delbook', book_id=book.id),
-                 'class':'btn', 'label':'Yes, delete it'}]) }}
+                 'class':'btn', 'label':_('Yes, delete it')}]) }}
 
       {% block book %}{% endblock %}
     </div>
