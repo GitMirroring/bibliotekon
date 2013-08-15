@@ -20,6 +20,7 @@
 import bcrypt
 from functools import wraps
 from flask import session, redirect, url_for, flash
+from flask.ext.babel import gettext
 
 
 def login_required(func):
@@ -41,7 +42,7 @@ def login_required(func):
     @wraps(func)
     def decorated_view(*args, **kwargs):
         if not 'user_id' in session:
-            flash('You can not execute this action, please sign in', 'error')
+            flash(gettext('You can not execute this action, please sign in'), 'error')
             return redirect(url_for('login'))
         return func(*args, **kwargs)
     return decorated_view

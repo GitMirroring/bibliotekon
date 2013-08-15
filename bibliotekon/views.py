@@ -34,6 +34,33 @@ from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
 from bibliotekon.common import bookform2book
 from bibliotekon.auth.models import CoreUser
+import json
+
+
+@app.route('/bookbyisbn/<isbn>')
+@login_required
+def book_by_isbn(isbn):
+    """Return the basic book information through JSON format.
+
+    This function can be used through AJAX (jQuery getJSON function) to get book
+    basic information in JSON format.
+    """
+    json_data = {}
+    search = (Book.isbn == isbn)
+    book = Book.query.filter(search).first()
+    if book:
+        json_data['title'] = book.title
+        json_data['description'] = book.description
+        json_data['cover'] = book.cover
+        json_data['pages'] = book.pages
+        json_data['format'] = book.br_format.name if book.br_format else ''
+        json_data['subject'] = ', '.join([ b.name for b in book.subjects ]) \
+            if book.subjects else ''
+        json_data['author'] = '; '.join([ a.surname + ', ' + a.name \
+                                              for a in book.authors ])
+        json_data['publisher'] = book.br_publisher.name \
+            if book.br_publisher else ''
+    return json.dumps(json_data)
 
 
 @app.route('/book/<int:book_id>')

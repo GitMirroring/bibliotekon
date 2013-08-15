@@ -19,6 +19,7 @@
 
 from flask import render_template, request, Blueprint, flash, redirect, url_for
 from flask import session
+from flask.ext.babel import gettext
 
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from bibliotekon import app
@@ -44,7 +45,7 @@ def login():
             session['user_id'] = user.id
             session['username'] = ", ".join(["%s" % (v) for v in {user.username, user.email}])
             return redirect(url_for('index'))
-        flash('Username or password error', 'error')
+        flash(gettext('Username or password error'), 'error')
     return render_template('login.html', form=form)
 
 
@@ -71,9 +72,9 @@ def register():
         try:
             user = register_user(request, form)
             if user:
-                flash('Thanks for registering, you can sign in', 'success')
+                flash(gettext('Thanks for registering, you can sign in'), 'success')
                 return redirect(url_for('login'))
         except IntegrityError, e:
-            flash('The username or e-mail is already registered.', 'error')
+            flash(gettext('The username or e-mail is already registered.'), 'error')
             app.logger.exception('The username or e-mail is already registered: %s' % e)
     return render_template('register.html', form=form)

@@ -114,22 +114,34 @@
           </div>
 
           <div class="span5">
-            {{ form.title(class="input-block-level", placeholder=_("Title")) }}
-            {{ form.isbn(class="input-block-level", placeholder=_("ISBN")) }}
-            {{ form.format(class="input-block-level", placeholder=_("Format")) }}
-            {{ form.subject(class="input-block-level", placeholder=_("Subject")) }}
-            {{ form.pages(class="input-block-level", placeholder=_("Pages")) }}
-            {{ form.author(class="input-block-level", placeholder=_("Author")) }}
-            {{ form.publisher(class="input-block-level", placeholder=_("Publisher")) }}
-            {{ form.description(class="input-block-level", placeholder=_("Description")) }}
+            {{ form.isbn(id="book_isbn", class="input-block-level",
+                         placeholder=_("ISBN")) }}
+            {{ form.title(id="book_title", class="input-block-level book_", 
+                          placeholder=_("Title")) }}
+            {{ form.format(id="book_format", class="input-block-level book_",
+                           placeholder=_("Format")) }}
+            {{ form.subject(id="book_subject", class="input-block-level book_", 
+                            placeholder=_("Subject")) }}
+            {{ form.pages(id="book_pages", class="input-block-level book_",
+                          placeholder=_("Pages")) }}
+            {{ form.author(id="book_author", class="input-block-level book_",
+                           placeholder=_("Author")) }}
+            {{ form.publisher(id="book_publisher", class="input-block-level book_",
+                              placeholder=_("Publisher")) }}
+            {{ form.description(id="book_description", class="input-block-level book_",
+                                placeholder=_("Description")) }}
           </div>
           
           <div class="span5">
-            {{ form.purchased(class="input-block-level datepicker", placeholder=_("Purchased date")) }}
-            {{ form.bookshop(class="input-block-level", placeholder=_("Purchased bookshop")) }}
+            {{ form.bookshop(class="input-block-level",
+                             placeholder=_("Purchased bookshop")) }}
+            {{ form.purchased(class="input-block-level datepicker",
+                              placeholder=_("Purchased date")) }}
             {{ form.price(class="input-block-level", placeholder=_("Price")) }}
-            {{ form.start(class="input-block-level datepicker", placeholder=_("Read start")) }}
-            {{ form.finish(class="input-block-level datepicker", placeholder=_("Read finish")) }}
+            {{ form.start(class="input-block-level datepicker",
+                          placeholder=_("Read start")) }}
+            {{ form.finish(class="input-block-level datepicker",
+                           placeholder=_("Read finish")) }}
             {{ form.opinion(class="input-block-level", placeholder=_("Opinion")) }}
             {{ form.valoration(class="input-block-level", placeholder=_("Valoration")) }}
           </div>
@@ -179,17 +191,125 @@ $(function (){
 {% endif %}
 
 $(document).ready(function(){
-  $('#title').focus();
+  $('#book_isbn').focus();
 
+  /*
+   * This function empty the value attribute of the hidden input that contains
+   * the image path of the cover when user click on remove button.
+   */
   $('#remove-btn').on('click', function(){
     $('#hidden_cover').val('')
   });
+
+  /*
+   * This function loads book information when user type the ISBN and exit from
+   * isbn input field.
+   */
+  $('#book_isbn').on('blur', function(){
+    var isbn = $('#book_isbn').val();
+    var jsonUrl = '/bookbyisbn/' + isbn;
+    if (isbn.length > 0) {
+      $.getJSON(
+      jsonUrl,
+      function(json) {
+        $('.book_').prop('readonly', false);
+        $('.book_').val('');
+        if (!$.isEmptyObject(json)) {
+          if (json['title']) {
+            $('#book_title').val(json['title']);
+            $('#book_title').prop('readonly', true)
+          }
+          if (json['description']) {
+            $('#book_description').val(json['description']);
+            $('#book_description').prop('readonly', true);
+          }
+          if (json['pages']) {
+            $('#book_pages').val(json['pages']);
+            $('#book_pages').prop('readonly', true);
+          }
+          if (json['format']) {
+            $('#book_format').val(json['format']);
+            $('#book_format').prop('readonly', true);
+          }
+          if (json['subject']) {
+            $('#book_subject').val(json['subject']);
+            $('#book_subject').prop('readonly', true);
+          }
+          if (json['author']) {
+            $('#book_author').val(json['author']);
+            $('#book_author').prop('readonly', true);
+          }
+          if (json['publisher']) {
+            $('#book_publisher').val(json['publisher']);
+            $('#book_publisher').prop('readonly', true);
+          }
+          if (json['cover']) {
+            show_image(json['cover']);
+          }
+          else {
+            show_no_image();
+          }
+        }
+        else {
+          show_no_image();
+        }
+        setTimeout(function() { $("#book_title").focus(); }, 50);
+      });
+    }
+  });
 });
 
+/*
+ * This function show the image including by argument.
+ *
+ * It hides the upload image container and creates a image into its ancestor.
+ */
+function show_image(cover) {
+  cover = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
+  fileupload_container = $('div').find('.fileupload');
+
+  fileupload_container.parent().append(cover);
+  fileupload_container.hide();
+
+  $('#hidden_cover').val(cover);
+
+  /* If exists and image uploaded it deltes it */
+  fileupload = $('div').find('.fileupload').filter('.fileupload-exists');
+  if (fileupload) {
+    fileupload.removeClass('fileupload-exists').addClass('fileupload-new');
+  }
+
+  fileuploadpreview = $('div').find('.fileupload-preview').filter('.fileupload.exists').
+                filter('.thumbnail');
+  if (fileuploadpreview) {
+    fileuploadpreview.find('img').remove();
+    fileuploadpreview.hide();
+  }
+}
+
+/*
+ * This function removes the cover if exists and then show the upload container.
+ */
+function show_no_image() {
+  fileupload_container = $('div').find('.fileupload');
+  cover = $('#show_image');
+
+  if (cover) {
+    cover.remove();
+  }
+  fileupload_container.show();
+
+  $('#hidden_cover').val('');
+}
+
+/*
+ * Configure the datapicker widget from jQuery UI.
+ */
 $(function() {
   $(".datepicker").datepicker({
     changeMonth: true,
-    changeYear: true
+    changeYear: true,
+    dateFormat: 'yy-mm-dd'
   });
 });
 </script>

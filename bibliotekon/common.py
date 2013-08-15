@@ -121,7 +121,8 @@ def bookform2book(form, book):
                 if not purchased:
                     purchased = Purchased()
                 purchased.price = None if not form.price.data else form.price.data
-                purchased.purchased = None if not form.purchased.data else form.purchased.data
+                purchased.purchased = None if not form.purchased.data \
+                    else form.purchased.data
                 # If there is bookshop
                 if form.bookshop.data:
                     search = (Bookshop.name == form.bookshop.data)

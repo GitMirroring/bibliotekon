@@ -19,12 +19,13 @@
 
 from flask.ext.wtf import Form, TextField, PasswordField, Required, Email
 from flask.ext.wtf import ValidationError, Optional
+from flask.ext.babel import gettext
 
 
 class LoginForm(Form):
     username = TextField('Username or e-mail', 
-                         [Required('The username or e-mail is required.')])
-    passwd = PasswordField('Password', [Required('The password is required.')])
+                         [Required(gettext('The username or e-mail is required.'))])
+    passwd = PasswordField('Password', [Required(gettext('The password is required.'))])
 
 
 def UsernameOrEmail(form, field):
@@ -32,12 +33,12 @@ def UsernameOrEmail(form, field):
     Check if either username or email has content
     """
     if not form.username.data and not form.email.data:
-        raise ValidationError('You has tu put something into username or email.')
+        raise ValidationError(gettext('You has to put something into username or email.'))
 
 
 class RegistrationForm(Form):
     username = TextField('Username', [UsernameOrEmail])
     email = TextField('E-mail', [Email(), UsernameOrEmail, Optional()])
-    passwd = PasswordField('Password', [Required('The password is required.')])
+    passwd = PasswordField('Password', [Required(gettext('The password is required.'))])
     name = TextField('Name')
     lname = TextField('Last name')
