@@ -120,36 +120,57 @@
           </div>
 
           <div class="span5">
-            {{ form.isbn(id="book_isbn", class="input-block-level",
-                         placeholder=_("ISBN")) }}
-            {{ form.title(id="book_title", class="input-block-level book_", 
-                          placeholder=_("Title")) }}
-            {{ form.format(id="book_format", class="input-block-level book_",
-                           placeholder=_("Format")) }}
-            {{ form.subject(id="book_subject", class="input-block-level book_", 
-                            placeholder=_("Subject")) }}
-            {{ form.pages(id="book_pages", class="input-block-level book_",
-                          placeholder=_("Pages")) }}
-            {{ form.author(id="book_author", class="input-block-level book_",
-                           placeholder=_("Author")) }}
-            {{ form.publisher(id="book_publisher", class="input-block-level book_",
-                              placeholder=_("Publisher")) }}
-            {{ form.description(id="book_description", class="input-block-level book_",
-                                placeholder=_("Description")) }}
+            {{ form.isbn(id="book_isbn", class="input-block-level popover-info",
+                         placeholder=_("ISBN"), 
+                         **{"data-info":_("Enter the ISBN")}) }}
+            {{ form.title(id="book_title", class="input-block-level book_ popover-info", 
+                          placeholder=_("Title"),
+                          **{"data-info":_("Enter the title")}) }}
+            {{ form.format(id="book_format", class="input-block-level book_ popover-info",
+                           placeholder=_("Format"),
+                           **{"data-info":_("Enter the format")}) }}
+            {{ form.subject(id="book_subject", class="input-block-level book_ popover-info", 
+                            placeholder=_("Subject"),
+                            **{"data-info":_("You can enter multiple comma separated subjects")}) }}
+            {{ form.pages(id="book_pages", class="input-block-level book_ popover-info",
+                          placeholder=_("Pages"),
+                          **{"data-info":_("Enter the pages")}) }}
+            {{ form.author(id="book_author", class="input-block-level book_ popover-info",
+                           placeholder=_("Author"),
+                           **{"data-info":_("You can write several authors separated by semicolons. Moreover, you have to write surname and name separated by comma")}) }}
+            {{ form.publisher(id="book_publisher", class="input-block-level book_ popover-info",
+                              placeholder=_("Publisher"),
+                              **{"data-info":_("Enter the publisher")}) }}
+            {{ form.description(id="book_description", class="input-block-level book_ popover-info",
+                                placeholder=_("Description"),
+                                **{"data-info":_("Enter the descripcion")}) }}
           </div>
           
           <div class="span5">
-            {{ form.bookshop(class="input-block-level",
-                             placeholder=_("Purchased bookshop")) }}
+            <div class="well">
+              <p class="muted">If you have purchased this book complete this information:</p>
+            {{ form.bookshop(class="input-block-level popover-info",
+                             placeholder=_("Purchased bookshop"),
+                             **{"data-info":_("Enter the bookshop where you purchased the book")}) }}
             {{ form.purchased(class="input-block-level datepicker",
                               placeholder=_("Purchased date")) }}
-            {{ form.price(class="input-block-level", placeholder=_("Price")) }}
+            {{ form.price(class="input-block-level popover-info",
+                          placeholder=_("Price"),
+                          **{"data-info":_("Enter the price")}) }}
+            </div>
+            <div class="well">
+              <p class="muted">If you have read this book complete this information:</p>
             {{ form.start(class="input-block-level datepicker",
                           placeholder=_("Read start")) }}
             {{ form.finish(class="input-block-level datepicker",
                            placeholder=_("Read finish")) }}
-            {{ form.opinion(class="input-block-level", placeholder=_("Opinion")) }}
-            {{ form.valoration(class="input-block-level", placeholder=_("Valoration")) }}
+            {{ form.opinion(class="input-block-level popover-info", 
+                            placeholder=_("Opinion"),
+                            **{"data-info":_("Enter your opinion")}) }}
+            {{ form.valoration(class="input-block-level popover-info",
+                               placeholder=_("Valoration"),
+                               **{"data-info":_("Enter the valoration (a number from 1 to 10)")}) }}
+            </div>
           </div>
         </div>
         <button type="submit" value="Login" class="btn btn-medium">
@@ -198,6 +219,37 @@ $(function (){
 
 $(document).ready(function(){
   $('#book_isbn').focus();
+
+  /*
+   * This functions shows and hides the popover with help over the field when
+   * the user is.
+   */
+  var getPlacement = function($el) {
+    var offset = $el.offset(),
+        top = offset.top,
+        left = offset.left,
+        height = $(document).outerHeight(),
+              width = $(document).outerWidth(),
+              vert = 0.5 * height - top,
+              vertPlacement = vert > 0 ? 'bottom' : 'top',
+              horiz = 0.5 * width - left,
+              horizPlacement = horiz > 0 ? 'right' : 'left',
+              placement = Math.abs(horiz) > Math.abs(vert) ? horizPlacement : vertPlacement;
+    return placement
+  };
+
+  $('.popover-info').on('focus', function(){
+    var title = $(this).attr('placeholder');
+    var info = $(this).data('info');
+
+    $(this).popover({ title: title, content: info,
+                     html: true, placement: getPlacement($(this)) });
+    $(this).popover('show');
+  });
+
+  $('.popover-info').on('blur', function(){
+    $(this).popover('hide');
+  });
 
   /*
    * This function empty the value attribute of the hidden input that contains

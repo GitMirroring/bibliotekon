@@ -17,14 +17,17 @@
 # You should have received a copy of the GNU General Public License
 # along with Foobar. If not, see <http://www.gnu.org/licenses/>.
 
-import os, shutil
-import errno
+import os, shutil, json, errno
+
 from flask import request, render_template, flash, send_from_directory, redirect
 from flask import url_for, g, session
 from flask.ext.babel import gettext
+
 from werkzeug.utils import secure_filename
+
 from sqlalchemy import and_, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+
 from bibliotekon import app
 from bibliotekon.forms import BookForm
 from bibliotekon.models import Book, Format, Publisher, Subject, Author
@@ -34,7 +37,6 @@ from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
 from bibliotekon.common import bookform2book
 from bibliotekon.auth.models import CoreUser
-import json
 
 
 @app.route('/bookbyisbn/<isbn>')
