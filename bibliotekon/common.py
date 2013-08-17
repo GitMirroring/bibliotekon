@@ -101,7 +101,7 @@ def bookform2book(form, book):
                     book.authors.append(author)
 
         # The book readed
-        if form.start.data or form.finish.data or form.opinion.data or form.valoration.data:
+        if form.start.data or form.finish.data or form.opinion.data or form.valoration.data or form.price.data or form.purchased.data:
             br = None
             purchased = None
             is_there_br = False

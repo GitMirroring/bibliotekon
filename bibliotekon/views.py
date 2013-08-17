@@ -209,7 +209,7 @@ def changebook(book_id):
             app.logger.exception('There was an error uploading the cover: %s' % e)
             ok = False
             db_session.rollback()
-            return render_template('newbook.html', form=form, img=img, ok=ok)
+            return render_template('newbook.html', form=form, img=img, ok=ok, update=True)
     else:
         book = Book.query.get(book_id)
 
@@ -239,7 +239,7 @@ def changebook(book_id):
 
         img = book.cover
         ok = False
-    return render_template('newbook.html', form=form, img=img, ok=ok)
+    return render_template('newbook.html', form=form, img=img, ok=ok, update=True)
 
 
 @app.route('/newbook', methods=['GET', 'POST'])
@@ -287,11 +287,11 @@ def newbook():
             app.logger.exception('There was an error uploading the cover: %s' % e)
             book.cover = None
             ok = False
-            return render_template('newbook.html', form=form, img=img, ok=ok)
+            return render_template('newbook.html', form=form, img=img, ok=ok, update=False)
 
         # Inserting... if all was good...
         if not result:
-            return render_template('newbook.html', form=form, img=img, ok=ok)
+            return render_template('newbook.html', form=form, img=img, ok=ok, update=False)
         try:
             db_session.begin()
             db_session.add(book)
@@ -314,4 +314,4 @@ def newbook():
     # We need img data to reload the image into form when an error is raised and
     # it shows the form again. The ok parameter is to say to the view if this book
     # was inserted correctly and it will show a modal with information.
-    return render_template('newbook.html', form=form, img=img, ok=ok)
+    return render_template('newbook.html', form=form, img=img, ok=ok, update=False)

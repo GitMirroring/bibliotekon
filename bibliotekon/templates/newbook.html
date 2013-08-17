@@ -120,28 +120,33 @@
           </div>
 
           <div class="span5">
-            {{ form.isbn(id="book_isbn", class="input-block-level popover-info",
+            {% if update %}
+              {% set readonly = 'readonly' %}
+            {% else %}
+              {% set readonly = '' %}
+            {% endif %}
+            {{ form.isbn(id="book_isbn", class="input-block-level popover-info " ~ readonly,
                          placeholder=_("ISBN"), 
                          **{"data-info":_("Enter the ISBN")}) }}
-            {{ form.title(id="book_title", class="input-block-level book_ popover-info", 
+            {{ form.title(id="book_title", class="input-block-level book_ popover-info " ~ readonly, 
                           placeholder=_("Title"),
                           **{"data-info":_("Enter the title")}) }}
-            {{ form.format(id="book_format", class="input-block-level book_ popover-info",
+            {{ form.format(id="book_format", class="input-block-level book_ popover-info " ~ readonly,
                            placeholder=_("Format"),
                            **{"data-info":_("Enter the format")}) }}
-            {{ form.subject(id="book_subject", class="input-block-level book_ popover-info", 
+            {{ form.subject(id="book_subject", class="input-block-level book_ popover-info " ~ readonly, 
                             placeholder=_("Subject"),
                             **{"data-info":_("You can enter multiple comma separated subjects")}) }}
-            {{ form.pages(id="book_pages", class="input-block-level book_ popover-info",
+            {{ form.pages(id="book_pages", class="input-block-level book_ popover-info " ~ readonly,
                           placeholder=_("Pages"),
                           **{"data-info":_("Enter the pages")}) }}
-            {{ form.author(id="book_author", class="input-block-level book_ popover-info",
+            {{ form.author(id="book_author", class="input-block-level book_ popover-info " ~ readonly,
                            placeholder=_("Author"),
                            **{"data-info":_("You can write several authors separated by semicolons. Moreover, you have to write surname and name separated by comma")}) }}
-            {{ form.publisher(id="book_publisher", class="input-block-level book_ popover-info",
+            {{ form.publisher(id="book_publisher", class="input-block-level book_ popover-info" ~ readonly,
                               placeholder=_("Publisher"),
                               **{"data-info":_("Enter the publisher")}) }}
-            {{ form.description(id="book_description", class="input-block-level book_ popover-info",
+            {{ form.description(id="book_description", class="input-block-level book_ popover-info " ~ readonly,
                                 placeholder=_("Description"),
                                 **{"data-info":_("Enter the descripcion")}) }}
           </div>
@@ -220,6 +225,22 @@ $(function (){
 $(document).ready(function(){
   $('#book_isbn').focus();
 
+{% if update %}
+  if ($('.fileupload-preview').find('img').length) {
+    $('.btn').filter('.btn-file').parent().hide();
+  }
+{% endif %}
+
+  /*
+   * For each field with readonly class it sets the readonly attribute so the
+   * user could not modified these book attributes.
+   */
+  $.each($('.readonly'), function(index, value){
+    if ($(this).val().length > 0) {
+      $(this).attr('readonly', '');
+    }
+  });
+
   /*
    * This functions shows and hides the popover with help over the field when
    * the user is.
@@ -259,6 +280,7 @@ $(document).ready(function(){
     $('#hidden_cover').val('')
   });
 
+{% if not update %}
   /*
    * This function loads book information when user type the ISBN and exit from
    * isbn input field.
@@ -324,7 +346,7 @@ $(document).ready(function(){
           else {
             show_no_image();
           }
-          setTimeout(function() { $("#book_title").focus(); }, 50);
+          //setTimeout(function() { $("#book_title").focus(); }, 50);
         }
         else {
           // The book does not exist so the action is to create the book.
@@ -340,7 +362,9 @@ $(document).ready(function(){
       });
     }
   });
+{% endif %}
 });
+
 
 /*
  * This function show the image including by argument.
@@ -348,25 +372,27 @@ $(document).ready(function(){
  * It hides the upload image container and creates a image into its ancestor.
  */
 function show_image(cover) {
-  cover = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
-  fileupload_container = $('div').find('.fileupload');
+  if (!document.getElementById('show_image')) {
+    cover = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
+    fileupload_container = $('div').find('.fileupload');
+    
+    $('#hidden_cover').val(cover);
 
-  fileupload_container.parent().append(cover);
-  fileupload_container.hide();
+    fileupload_container.parent().append(cover);
+    fileupload_container.hide(); 
+    
+    /* If exists and image uploaded it deltes it */
+    fileupload = $('div').find('.fileupload').filter('.fileupload-exists');
+    if (fileupload) {
+      fileupload.removeClass('fileupload-exists').addClass('fileupload-new');
+    }
 
-  $('#hidden_cover').val(cover);
-
-  /* If exists and image uploaded it deltes it */
-  fileupload = $('div').find('.fileupload').filter('.fileupload-exists');
-  if (fileupload) {
-    fileupload.removeClass('fileupload-exists').addClass('fileupload-new');
-  }
-
-  fileuploadpreview = $('div').find('.fileupload-preview').filter('.fileupload.exists').
-                filter('.thumbnail');
-  if (fileuploadpreview) {
-    fileuploadpreview.find('img').remove();
-    fileuploadpreview.hide();
+    fileuploadpreview = $('div').find('.fileupload-preview').filter('.fileupload.exists').
+                                                                  filter('.thumbnail');
+    if (fileuploadpreview) {
+      fileuploadpreview.find('img').remove();
+      fileuploadpreview.hide();    
+    }
   }
 }
 

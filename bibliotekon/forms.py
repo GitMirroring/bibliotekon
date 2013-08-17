@@ -20,6 +20,7 @@
 from flask.ext.wtf import Form, TextField, TextAreaField, DateField, Required
 from flask.ext.wtf import IntegerField, DecimalField, length, Optional
 from flask.ext.wtf import FileField, HiddenField, ValidationError
+from wtforms.validators import StopValidation
 from flask.ext.babel import gettext
 
 from util import isbn
@@ -36,6 +37,18 @@ def IsbnValidator(form, field):
         raise ValidationError(gettext('The ISBN is not valid.'))
 
 
+def PurchasedValidator(form, field):
+    """
+    Check if there is price when the form come with purchased information (with
+    bookshop and/or date purchased information).
+    """
+    field.errors[:] = []
+    if (form.bookshop.data or form.purchased.data) and not form.price.data:
+        raise StopValidation(gettext('If you enter purchased information then the price (a decimal number) is required'))
+    else:
+        raise StopValidation()
+
+
 class BookForm(Form):
     # The basic information
     cover = FileField('Cover', [Optional()])
@@ -49,8 +62,7 @@ class BookForm(Form):
     pages = IntegerField('Pages', [Optional()])
     author = TextField('Author', [length(max=80), Optional()])
     publisher = TextField('Publisher', [length(max=50), Optional()])
-    bookshop = TextField('Bookshop', [length(max=100)]);
-    description = TextAreaField('Description');
+    description = TextAreaField('Description')
     
     # Book readed information
     start = DateField('Start', [Optional()])
@@ -59,8 +71,9 @@ class BookForm(Form):
     valoration = IntegerField('Valoration', [Optional()])
 
     # Book purchased
-    price = DecimalField('Price', [Optional()])
+    price = DecimalField('Price', [PurchasedValidator])
     purchased = DateField('Purchased date', [Optional()])
+    bookshop = TextField('Bookshop', [length(max=100)])
 
     # Cover field hidden
     hidden_cover = HiddenField()
