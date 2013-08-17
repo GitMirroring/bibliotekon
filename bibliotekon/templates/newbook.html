@@ -32,7 +32,7 @@
         {% if 'change' in info %}
         <li><a href="{{ url_for('book', book_id=g.idbook) }}">{{ _('Book') }}</a> <span class="divider">/</span></li>
         {% endif %}
-        <li class="active">{{ info['breadcrumb'] }}</li>
+        <li class="active">{{ _('Book Management') }}</li>
       </ul>
     </div>
   </div>
@@ -47,11 +47,17 @@
           {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
           {'href':'/book/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
 
+{{modal('modal-exists', _('Book'), _('The book already exist'),
+         _('You can choose between the next options.'),
+         [{'href':'/', 'class':'btn', 'label':_('Got to home')},
+          {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
+          {'href':'', 'class':'btn btn-view-this-book', 'label':_('View this book')}]) }}
+
 <!-- The contents of the page. -->
 <div class="container-fluid">
   <div class="row-fluid">
     <div class="span12">
-      <h2>{{ info['title'] }}</h2>
+      <h2>{{ _('Book Management') }}</h2>
 
       {{ with_errors(form.title) }}
       {{ with_errors(form.isbn) }}
@@ -147,7 +153,7 @@
           </div>
         </div>
         <button type="submit" value="Login" class="btn btn-medium">
-          {{ info['label'] }}
+          {{ _('Ok') }}
         </button>
       </form>
     </div>
@@ -213,35 +219,52 @@ $(document).ready(function(){
       jsonUrl,
       function(json) {
         $('.book_').prop('readonly', false);
-        $('.book_').val('');
         if (!$.isEmptyObject(json)) {
+          // If the book exists, then we will change this book.
+          $('form').attr('action', '/changebook/' + json['id']);
+
+          // If this book is from this user then we show the modal.
+          if (json['core_user']) {
+            btn = $('#modal-exists').find('.btn').filter('.btn-view-this-book');
+            btn.attr('href', '/book/' + json['id']);
+            $('#modal-exists').modal();
+          }
+
+          // Set the fields.
           if (json['title']) {
             $('#book_title').val(json['title']);
-            $('#book_title').prop('readonly', true)
+            $('#book_title').prop('readonly', true);
+            $('#book_title').data('autoload', json['title']);
           }
           if (json['description']) {
             $('#book_description').val(json['description']);
             $('#book_description').prop('readonly', true);
+            $('#book_description').data('autoload', json['description']);
           }
           if (json['pages']) {
             $('#book_pages').val(json['pages']);
             $('#book_pages').prop('readonly', true);
+            $('#book_pages').data('autoload', json['pages']);
           }
           if (json['format']) {
             $('#book_format').val(json['format']);
             $('#book_format').prop('readonly', true);
+            $('#book_format').data('autoload', json['format']);
           }
           if (json['subject']) {
             $('#book_subject').val(json['subject']);
             $('#book_subject').prop('readonly', true);
+            $('#book_subject').data('autoload', json['subject']);
           }
           if (json['author']) {
             $('#book_author').val(json['author']);
             $('#book_author').prop('readonly', true);
+            $('#book_author').data('autoload', json['author']);
           }
           if (json['publisher']) {
             $('#book_publisher').val(json['publisher']);
             $('#book_publisher').prop('readonly', true);
+            $('#book_publisher').data('autoload', json['publisher']);
           }
           if (json['cover']) {
             show_image(json['cover']);
@@ -249,11 +272,19 @@ $(document).ready(function(){
           else {
             show_no_image();
           }
+          setTimeout(function() { $("#book_title").focus(); }, 50);
         }
         else {
+          // The book does not exist so the action is to create the book.
+          $('form').attr('action', '');
+
+          // If there were autoloaded datas then we delete them.
+          if ($('#book_title').data('autoload')) {
+            $('.book_').val('');
+            $('.book_').data('autoload', '');
+          }
           show_no_image();
         }
-        setTimeout(function() { $("#book_title").focus(); }, 50);
       });
     }
   });

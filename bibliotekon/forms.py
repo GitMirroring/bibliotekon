@@ -19,7 +19,21 @@
 
 from flask.ext.wtf import Form, TextField, TextAreaField, DateField, Required
 from flask.ext.wtf import IntegerField, DecimalField, length, Optional
-from flask.ext.wtf import FileField, HiddenField
+from flask.ext.wtf import FileField, HiddenField, ValidationError
+from flask.ext.babel import gettext
+
+from util import isbn
+
+
+def IsbnValidator(form, field):
+    """
+    Check if the field is a valid ISBN
+    """
+    try:
+        if not isbn.isValid(form.isbn.data):
+            raise ValidationError(gettext('The ISBN is not valid.'))
+    except Exception, e:
+        raise ValidationError(gettext('The ISBN is not valid.'))
 
 
 class BookForm(Form):
@@ -28,6 +42,7 @@ class BookForm(Form):
     title = TextField('Title', [Required('The title is required.'),
                                 length(max=100)])
     isbn = TextField('ISBN', [Required('The ISBN is required.'),
+                              IsbnValidator,
                               length(max=30)])
     format = TextField('Format', [length(max=50), Optional()])
     subject = TextField('Subject', [length(max=100), Optional()])

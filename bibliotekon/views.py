@@ -49,6 +49,7 @@ def book_by_isbn(isbn):
     search = (Book.isbn == isbn)
     book = Book.query.filter(search).first()
     if book:
+        json_data['id'] = book.id
         json_data['title'] = book.title
         json_data['description'] = book.description
         json_data['cover'] = book.cover
@@ -60,6 +61,10 @@ def book_by_isbn(isbn):
                                               for a in book.authors ])
         json_data['publisher'] = book.br_publisher.name \
             if book.br_publisher else ''
+        if session and 'user_id' in session:
+            json_data['core_user'] = session['user_id'] in [user.id for user in book.users ]
+        else:
+            json_data['core_user'] = False
     return json.dumps(json_data)
 
 
@@ -114,8 +119,6 @@ def changebook(book_id):
     Get the id of the book to change and show the form to update it.
     """
     ok = False
-    info = {'title':gettext('Change Book'), 'label':gettext('Update'),
-            'breadcrumb':gettext('Change Book'), 'change':True}
     g.idbook = book_id
     img = None
     form = BookForm(request.form)
@@ -204,7 +207,7 @@ def changebook(book_id):
             app.logger.exception('There was an error uploading the cover: %s' % e)
             ok = False
             db_session.rollback()
-            return render_template('newbook.html', form=form, img=img, ok=ok, info=info)
+            return render_template('newbook.html', form=form, img=img, ok=ok)
     else:
         book = Book.query.get(book_id)
 
@@ -234,7 +237,7 @@ def changebook(book_id):
 
         img = book.cover
         ok = False
-    return render_template('newbook.html', form=form, img=img, ok=ok, info=info)
+    return render_template('newbook.html', form=form, img=img, ok=ok)
 
 
 @app.route('/newbook', methods=['GET', 'POST'])
@@ -245,8 +248,6 @@ def newbook():
     Get the form POST and create the new book
     """
     form = BookForm(request.form)
-    info = {'title':gettext('New Book'), 'label':gettext('Add Book'),
-            'breadcrumb':gettext('New Book')}
     img = None
     ok = False
     if request.method == 'POST' and form.validate_on_submit():
@@ -311,4 +312,4 @@ def newbook():
     # We need img data to reload the image into form when an error is raised and
     # it shows the form again. The ok parameter is to say to the view if this book
     # was inserted correctly and it will show a modal with information.
-    return render_template('newbook.html', form=form, img=img, ok=ok, info=info)
+    return render_template('newbook.html', form=form, img=img, ok=ok)
