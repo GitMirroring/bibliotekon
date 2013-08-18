@@ -31,7 +31,7 @@ from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from bibliotekon import app
 from bibliotekon.forms import BookForm
 from bibliotekon.models import Book, Format, Publisher, Subject, Author
-from bibliotekon.models import Bookshop, BookReaded, Purchased
+from bibliotekon.models import Bookshop, BookReaded, Purchased, user_book
 from bibliotekon.auth.lib import login_required
 from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
@@ -133,6 +133,9 @@ def changebook(book_id):
 
             bookform2book(form, book) # Get and set the book with the nuew data
                                       # from the form.
+            # Whose is this book?
+            core_user = CoreUser.query.get(session['user_id'])
+            book.users.append(core_user)
 
             # The cover (is a file)
             file = request.files['cover'] if request.files else None
@@ -315,3 +318,17 @@ def newbook():
     # it shows the form again. The ok parameter is to say to the view if this book
     # was inserted correctly and it will show a modal with information.
     return render_template('newbook.html', form=form, img=img, ok=ok, update=False)
+
+
+@app.route('/userbooks', methods=['GET', 'POST'])
+@login_required
+def userbooks():
+    """The user books view.
+
+    It shows the user books in a list.
+    """
+    books = Book \
+        .query \
+        .join(user_book, user_book.c.book == Book.id) \
+        .filter(user_book.c.core_user == session['user_id']).all()
+    return render_template('userbooks.html', books=books)

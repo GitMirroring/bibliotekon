@@ -112,6 +112,7 @@
                   <span class="fileupload-new">{{ _('Select image') }}</span>
                   <span class="fileupload-exists">{{ _('Change') }}</span>
                   {{ form.cover(class="input-block-level") }}
+                  {{ form.hidden_cover(value='', id='hidden_cover') }}
                 </span>
                 <a href="#" id="remove-btn" class="btn fileupload-exists" data-dismiss="fileupload">{{ _('Remove') }}</a>
               </div>
@@ -143,7 +144,7 @@
             {{ form.author(id="book_author", class="input-block-level book_ popover-info " ~ readonly,
                            placeholder=_("Author"),
                            **{"data-info":_("You can write several authors separated by semicolons. Moreover, you have to write surname and name separated by comma")}) }}
-            {{ form.publisher(id="book_publisher", class="input-block-level book_ popover-info" ~ readonly,
+            {{ form.publisher(id="book_publisher", class="input-block-level book_ popover-info " ~ readonly,
                               placeholder=_("Publisher"),
                               **{"data-info":_("Enter the publisher")}) }}
             {{ form.description(id="book_description", class="input-block-level book_ popover-info " ~ readonly,
