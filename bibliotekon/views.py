@@ -35,7 +35,7 @@ from bibliotekon.models import Bookshop, BookReaded, Purchased, user_book
 from bibliotekon.auth.lib import login_required
 from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
-from bibliotekon.common import bookform2book
+from bibliotekon.common import bookform2book, bookform2bookreaded
 from bibliotekon.auth.models import CoreUser
 
 
@@ -133,9 +133,6 @@ def changebook(book_id):
 
             bookform2book(form, book) # Get and set the book with the nuew data
                                       # from the form.
-            # Whose is this book?
-            core_user = CoreUser.query.get(session['user_id'])
-            book.users.append(core_user)
 
             # The cover (is a file)
             file = request.files['cover'] if request.files else None
@@ -256,14 +253,12 @@ def newbook():
     img = None
     ok = False
     if request.method == 'POST' and form.validate_on_submit():
-        book = Book()
-        result = bookform2book(form, book)
-        # Whose is this book?
-        core_user = CoreUser.query.get(session['user_id'])
-        book.users.append(core_user)
-        
         # The cover (is a file)
         try:
+            book = Book()
+            bookreaded = BookReaded()
+            result = bookform2book(form, book)
+        
             file = request.files['cover']
             if file and allowed_file(file.filename):
                 filename = secure_filename(file.filename)
@@ -300,6 +295,11 @@ def newbook():
             db_session.add(book)
             db_session.commit()
             g.idbook = book.id
+            br_result = bookform2bookreaded(form, bookreaded, book.id)
+            if bookreaded and br_result:
+                db_session.begin()
+                db_session.add(bookreaded)
+                db_session.commit()
             ok = True # With that it will show the modal window.
         except IntegrityError, e:
             flash(gettext('The book already exist.'), 'error')

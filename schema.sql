@@ -62,18 +62,6 @@ create table if not exists book (
 ) engine=innodb, charset=utf8;
 
 
-create table if not exists user_book (
-       id int(6) auto_increment,
-       book int(6) not null,
-       core_user int(6) not null,
-       private int(1) default 1, -- The book information is public but your opinion, etc maybe not.
-       constraint pk_user_book primary key (id),
-       constraint un_user_book unique (book, core_user),
-       constraint fk_user_book_book foreign key (book) references book(id) on delete cascade on update cascade,
-       constraint fk_user_book_core_user foreign key (core_user) references core_user(id) on delete cascade on update cascade
-) engine=innodb, charset=utf8;
-
-
 create table if not exists author (
        id int(6) auto_increment,
        name varchar(30) not null,
@@ -114,6 +102,18 @@ create table if not exists book_subject (
 ) engine=innodb, charset=utf8;
 
 
+create table if not exists user_book (
+       id int(6) auto_increment,
+       book int(6) not null,
+       core_user int(6) not null,
+       private int(1) default 1, -- The book information is public but your opinion, etc maybe not.
+       constraint pk_user_book primary key (id),
+       constraint un_user_book unique (book, core_user),
+       constraint fk_user_book_book foreign key (book) references book(id) on delete cascade on update cascade,
+       constraint fk_user_book_core_user foreign key (core_user) references core_user(id) on delete cascade on update cascade
+) engine=innodb, charset=utf8;
+
+
 create table if not exists book_readed (
        id int(6) auto_increment,
        start date,			-- started read date.
@@ -121,14 +121,14 @@ create table if not exists book_readed (
        opinion longtext,		-- my personal opinion about this read book.
        valoration int(2),		-- my personal valoration (1 - 10).
        constraint pk_read primary key (id),
-       constraint fk_read_book foreign key (id) references book(id) on delete cascade on update cascade
+       constraint fk_read_book foreign key (id) references user_book(id) on delete cascade on update cascade
 ) engine=innodb, charset=utf8;
 
 
 create table if not exists book_wishlist (
        id int(6) auto_increment,
        constraint pk_wishlist primary key (id),
-       constraint fk_wishlist_book foreign key (id) references book(id) on delete cascade on update cascade
+       constraint fk_wishlist_book foreign key (id) references user_book(id) on delete cascade on update cascade
 ) engine=innodb, charset=utf8;
 
 

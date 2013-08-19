@@ -51,9 +51,10 @@ book_subject = Table('book_subject', Base.metadata,
                      Column('subject', Integer, ForeignKey('subject.id')))
 
 user_book = Table('user_book', Base.metadata,
+                  Column('id', Integer, primary_key=True),
+                  Column('private', Integer),
                   Column('book', Integer, ForeignKey('book.id')),
                   Column('core_user', Integer, ForeignKey('core_user.id')))
-
 
 class Book(Base):
     __tablename__ = 'book'
@@ -71,10 +72,10 @@ class Book(Base):
     authors = relationship('Author', secondary=book_author, backref="br_books")
     subjects = relationship('Subject', secondary=book_subject, backref="br_books")
     users = relationship('CoreUser', secondary=user_book, backref="br_books")
-    bookreaded = relationship('BookReaded', backref='br_book', lazy='dynamic',
-                              uselist=False, cascade='merge, save-update, delete')
-    bookwishlist = relationship('BookWishlist', backref='br_book', lazy='dynamic',
-                                uselist=False)
+#    bookreaded = relationship('BookReaded', backref='br_book', lazy='dynamic',
+#                              uselist=False, cascade='merge, save-update, delete')
+#    bookwishlist = relationship('BookWishlist', backref='br_book', lazy='dynamic',
+#                                uselist=False)
 
 
 class Author(Base):
@@ -97,7 +98,7 @@ class Subject(Base):
 class BookReaded(Base):
     __tablename__ = 'book_readed'
     __table_args__ = {'mysql_engine':'InnoDB'}
-    id = Column(Integer, ForeignKey('book.id'), primary_key=True)
+    id = Column(Integer, ForeignKey('user_book.id'), primary_key=True)
     start = Column(Date)
     finish = Column(Date)
     opinion = Column(Text)
@@ -113,7 +114,7 @@ class BookReaded(Base):
 class BookWishlist(Base):
     __tablename__ = 'book_wishlist'
     __table_args__ = {'mysql_engine':'InnoDB'}
-    id = Column(Integer, ForeignKey('book.id'), primary_key=True)
+    id = Column(Integer, ForeignKey('user_book.id'), primary_key=True)
 
 
 class Continent(Base):

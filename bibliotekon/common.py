@@ -17,12 +17,15 @@
 # You should have received a copy of the GNU General Public License
 # along with Foobar. If not, see <http://www.gnu.org/licenses/>.
 
-from flask import flash
+from flask import flash, session
+
 from sqlalchemy import func, and_
+
 from bibliotekon import app
 from bibliotekon.forms import BookForm
 from bibliotekon.models import Book, Format, Publisher, Subject, Author
-from bibliotekon.models import Bookshop, BookReaded, Purchased
+from bibliotekon.models import Bookshop, BookReaded, Purchased, CoreUser
+from bibliotekon.models import user_book
 from bibliotekon.db.database import db_session
 
 
@@ -100,16 +103,47 @@ def bookform2book(form, book):
                 else:
                     book.authors.append(author)
 
+        # Whose is this book?
+        if 'user_id' in session:
+            core_user = CoreUser.query.get(session['user_id'])
+            book.users.append(core_user)
+    except AttributeError, e:
+        flash('There are application errors. You can contact with sysadmin of the site.',
+              'error')
+        app.logger.error('There have been an application error: %s' % e)
+        raise Exception(e)
+
+    return True
+
+
+def bookform2bookreaded(form, br, book_id):
+    try:
+        br = None
+        ub = None
+        if 'user_id' in session:
+            ub = db_session.query(user_book) \
+                .filter(user_book.c.core_user == session['user_id']) \
+                .filter(user_book.c.book == book_id).one()
+        if not user_book:
+            return False
+
         # The book readed
-        if form.start.data or form.finish.data or form.opinion.data or form.valoration.data or form.price.data or form.purchased.data:
-            br = None
+        if form.isbn.data and (form.start.data or form.finish.data or form.opinion.data or form.valoration.data or form.price.data or form.purchased.data):
             purchased = None
             is_there_br = False
             is_there_purchased = False
-            for br in book.bookreaded:
-                is_there_br = True
+
+            br = BookReaded \
+                .query \
+                .join(user_book, user_book.c.id == BookReaded.id) \
+                .join(Book, Book.id == user_book.c.book) \
+                .filter(Book.isbn == form.isbn.data).first()
             if not br:
                 br = BookReaded()
+            else:
+                is_there_br = True
+
+            br.id = ub.id
             br.start = None if not form.start.data else form.start.data
             br.finish = None if not form.finish.data else form.finish.data
             br.opinion = None if not form.opinion.data else form.opinion.data
@@ -135,9 +169,6 @@ def bookform2book(form, book):
                 # If there were a purchased we have not to append it (it will be update).
                 if not is_there_purchased:
                     br.purchased.append(purchased)
-            # If there were a bookreaded we have not to append it (it will be update).
-            if not is_there_br:
-                book.bookreaded.append(br)
     except AttributeError, e:
         flash('There are application errors. You can contact with sysadmin of the site.',
               'error')
