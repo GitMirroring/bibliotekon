@@ -339,6 +339,17 @@ def newbook():
     return render_template('newbook.html', form=form, img=img, ok=ok, update=False)
 
 
+@app.route('/changebookreaded/<int:book_id>', methods=['GET', 'POST'])
+@login_required
+def changebookreaded(book_id):
+    """Change book readed view.
+
+    Get the id of the book to change and show the form to update it.
+    """
+    ok = False
+    
+
+
 @app.route('/newbookreaded/<int:book_id>', methods=['GET', 'POST'])
 @login_required
 def newbookreaded(book_id):
@@ -393,6 +404,6 @@ def userbooks():
     """
     books = Book \
         .query \
-        .join(user_book, user_book.c.book == Book.id) \
-        .filter(user_book.c.core_user == session['user_id']).all()
+        .join(UserBook, UserBook.book == Book.id) \
+        .filter(UserBook.core_user == session['user_id']).all()
     return render_template('userbooks.html', books=books)
