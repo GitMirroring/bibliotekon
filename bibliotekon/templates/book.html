@@ -31,8 +31,8 @@
   </div>
 
   <div class="span5">
-      {% for readed in book.bookreaded %}
-        {% for purchased in readed.purchased %}
+      {% if bookreaded %}
+        {% for purchased in bookreaded.purchased %}
           <div class="item">
             {{ _('Purchased date') }}: {{ purchased.purchased }}
           </div>
@@ -44,18 +44,18 @@
           </div>
         {% endfor %}
         <div class="item">
-          {{ _('Read start') }}: {{ readed.start }}
+          {{ _('Read start') }}: {{ bookreaded.start }}
         </div>
         <div class="item">
-          {{ _('Read finish') }}: {{ readed.finish }}
+          {{ _('Read finish') }}: {{ bookreaded.finish }}
         </div>
         <div class="item">
-          {{ _('Opinion') }}: {{ readed.opinion }}
+          {{ _('Opinion') }}: {{ bookreaded.opinion }}
         </div>
         <div class="item">
-          {{ _('Valoration') }}: {{ readed.valoration }}
+          {{ _('Valoration') }}: {{ bookreaded.valoration }}
         </div>
-      {% endfor %}
+      {% endif %}
   </div>
 </div>
 {% endblock %}

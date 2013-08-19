@@ -32,7 +32,7 @@
         {% if 'change' in info %}
         <li><a href="{{ url_for('book', book_id=g.idbook) }}">{{ _('Book') }}</a> <span class="divider">/</span></li>
         {% endif %}
-        <li class="active">{{ _('Book Management') }}</li>
+        <li class="active">{{ _('New Book') }}</li>
       </ul>
     </div>
   </div>
@@ -41,17 +41,20 @@
 
 {% block content %}
 <!-- The modal to show the message when the book is saved correctly. -->
-{{ modal('modal', _('Book'), _('The book have been inserted'),
+{% if not readed %}
+{{ modal('modal', _('Book'), _('The book have been inserted/changed'),
+         _('You can choose between the next options.'),
+         [{'href':'/', 'class':'btn', 'label':_('Got to home')},
+          {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
+          {'href':'/newbookreaded/'~g.idbook, 'class':'btn', 'label':_('Add a new readed book')},
+          {'href':'/book/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
+{% else %}
+{{ modal('modal', _('Book'), _('The book have been changed/inserted and it is into your readed books'),
          _('You can choose between the next options.'),
          [{'href':'/', 'class':'btn', 'label':_('Got to home')},
           {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
           {'href':'/book/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
-
-{{modal('modal-exists', _('Book'), _('The book already exist'),
-         _('You can choose between the next options.'),
-         [{'href':'/', 'class':'btn', 'label':_('Got to home')},
-          {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
-          {'href':'', 'class':'btn btn-view-this-book', 'label':_('View this book')}]) }}
+{% endif %}
 
 <!-- The contents of the page. -->
 <div class="container-fluid">
@@ -59,21 +62,14 @@
     <div class="span12">
       <h2>{{ _('Book Management') }}</h2>
 
-      {{ with_errors(form.title) }}
       {{ with_errors(form.isbn) }}
+      {{ with_errors(form.title) }}
       {{ with_errors(form.format) }}
       {{ with_errors(form.subject) }}
       {{ with_errors(form.pages) }}
       {{ with_errors(form.author) }}
       {{ with_errors(form.publisher) }}
-      {{ with_errors(form.bookshop) }}
       {{ with_errors(form.description) }}
-      {{ with_errors(form.start) }}
-      {{ with_errors(form.finish) }}
-      {{ with_errors(form.opinion) }}
-      {{ with_errors(form.valoration) }}
-      {{ with_errors(form.price) }}
-      {{ with_errors(form.purchased) }}
       {{ flash_messages(get_flashed_messages(with_categories=True)) }}
 
       <form method="POST" action="" enctype="multipart/form-data"
@@ -126,7 +122,7 @@
             {% else %}
               {% set readonly = '' %}
             {% endif %}
-            {{ form.isbn(id="book_isbn", class="input-block-level popover-info " ~ readonly,
+            {{ form.isbn(id="book_isbn", class="input-block-level book_ popover-info " ~ readonly,
                          placeholder=_("ISBN"), 
                          **{"data-info":_("Enter the ISBN")}) }}
             {{ form.title(id="book_title", class="input-block-level book_ popover-info " ~ readonly, 
@@ -150,33 +146,6 @@
             {{ form.description(id="book_description", class="input-block-level book_ popover-info " ~ readonly,
                                 placeholder=_("Description"),
                                 **{"data-info":_("Enter the descripcion")}) }}
-          </div>
-          
-          <div class="span5">
-            <div class="well">
-              <p class="muted">If you have purchased this book complete this information:</p>
-            {{ form.bookshop(class="input-block-level popover-info",
-                             placeholder=_("Purchased bookshop"),
-                             **{"data-info":_("Enter the bookshop where you purchased the book")}) }}
-            {{ form.purchased(class="input-block-level datepicker",
-                              placeholder=_("Purchased date")) }}
-            {{ form.price(class="input-block-level popover-info",
-                          placeholder=_("Price"),
-                          **{"data-info":_("Enter the price")}) }}
-            </div>
-            <div class="well">
-              <p class="muted">If you have read this book complete this information:</p>
-            {{ form.start(class="input-block-level datepicker",
-                          placeholder=_("Read start")) }}
-            {{ form.finish(class="input-block-level datepicker",
-                           placeholder=_("Read finish")) }}
-            {{ form.opinion(class="input-block-level popover-info", 
-                            placeholder=_("Opinion"),
-                            **{"data-info":_("Enter your opinion")}) }}
-            {{ form.valoration(class="input-block-level popover-info",
-                               placeholder=_("Valoration"),
-                               **{"data-info":_("Enter the valoration (a number from 1 to 10)")}) }}
-            </div>
           </div>
         </div>
         <button type="submit" value="Login" class="btn btn-medium">
@@ -214,11 +183,9 @@ through which recipients can access the Corresponding Source.
 for the JavaScript code in this page.
 */
 </script>
-<script src="{{ url_for('static', filename='js/ui/jquery.ui.core.js') }}"></script>
-<script src="{{ url_for('static', filename='js/ui/jquery.ui.datepicker.js') }}"></script>
 <script>
 {% if ok:  %}
-$(function (){
+$(function(){
   $("#modal").modal();
 });
 {% endif %}
@@ -226,6 +193,10 @@ $(function (){
 $(document).ready(function(){
   $('#book_isbn').focus();
 
+  /*
+   * If we are updating the book and the book have a cover then we hide the
+   * buttons so the user cannot change the image of the cover.
+   */
 {% if update %}
   if ($('.fileupload-preview').find('img').length) {
     $('.btn').filter('.btn-file').parent().hide();
@@ -374,12 +345,12 @@ $(document).ready(function(){
  */
 function show_image(cover) {
   if (!document.getElementById('show_image')) {
-    cover = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
+    image = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
     fileupload_container = $('div').find('.fileupload');
     
     $('#hidden_cover').val(cover);
 
-    fileupload_container.parent().append(cover);
+    fileupload_container.parent().append(image);
     fileupload_container.hide(); 
     
     /* If exists and image uploaded it deltes it */
@@ -411,16 +382,5 @@ function show_no_image() {
 
   $('#hidden_cover').val('');
 }
-
-/*
- * Configure the datapicker widget from jQuery UI.
- */
-$(function() {
-  $(".datepicker").datepicker({
-    changeMonth: true,
-    changeYear: true,
-    dateFormat: 'yy-mm-dd'
-  });
-});
 </script>
 {% endblock %}

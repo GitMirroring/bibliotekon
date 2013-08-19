@@ -29,13 +29,13 @@ from sqlalchemy import and_, func
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 from bibliotekon import app
-from bibliotekon.forms import BookForm
+from bibliotekon.forms import BookForm, BookReadedForm
 from bibliotekon.models import Book, Format, Publisher, Subject, Author
-from bibliotekon.models import Bookshop, BookReaded, Purchased, user_book
+from bibliotekon.models import Bookshop, BookReaded, Purchased, UserBook
 from bibliotekon.auth.lib import login_required
 from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
-from bibliotekon.common import bookform2book, bookform2bookreaded
+from bibliotekon.common import bookform2book, bookreadedform2bookreaded
 from bibliotekon.auth.models import CoreUser
 
 
@@ -77,7 +77,19 @@ def book(book_id):
     Get the id of the book and show it.
     """
     book = Book.query.get(book_id)
-    return render_template('book.html', book=book)
+
+    # Only the owner can view the book readed, purchased and wishlist
+    # information.
+    bookreaded = None
+    if 'user_id' in session and book:
+        bookreaded = BookReaded \
+            .query \
+            .join(UserBook, UserBook.id == BookReaded.id) \
+            .join(Book, Book.id == UserBook.book) \
+            .filter(Book.id == book.id) \
+            .filter(UserBook.core_user == session['user_id']).first()
+
+    return render_template('book.html', book=book, bookreaded=bookreaded)
 
 
 @app.route('/delbook/<int:book_id>', methods=['GET', 'POST'])
@@ -123,16 +135,33 @@ def changebook(book_id):
     ok = False
     g.idbook = book_id
     img = None
+    readed = False
     form = BookForm(request.form)
+    book = Book.query.get(book_id)
+
     if request.method == 'POST' and form.validate_on_submit():
         try:
             db_session.begin()
-            book = db_session.query(Book).get(book_id)
             old_isbn = book.isbn # We save the current ISBN before get new data
                                  # from the form.
 
             bookform2book(form, book) # Get and set the book with the nuew data
                                       # from the form.
+
+            # If the book existed but the user had not this book...
+            if 'user_id' in session:
+                userbook = UserBook \
+                    .query \
+                    .filter(UserBook.book == book_id) \
+                    .filter(UserBook.core_user == session['user_id']) \
+                    .first()
+                if not userbook:
+                    userbook = UserBook()
+                    userbook.core_user = CoreUser.query.get(session['user_id']).id
+                    book.users.append(userbook)
+                else:
+                    if BookReaded.query.get(userbook.id):
+                        readed = True
 
             # The cover (is a file)
             file = request.files['cover'] if request.files else None
@@ -209,10 +238,9 @@ def changebook(book_id):
             app.logger.exception('There was an error uploading the cover: %s' % e)
             ok = False
             db_session.rollback()
-            return render_template('newbook.html', form=form, img=img, ok=ok, update=True)
+            return render_template('newbook.html', form=form, img=img, ok=ok,
+                                   update=True, readed=readed)
     else:
-        book = Book.query.get(book_id)
-
         form.cover.data = book.cover
         form.title.data = book.title
         form.isbn.data = book.isbn
@@ -226,20 +254,11 @@ def changebook(book_id):
         form.publisher.data = book.br_publisher.name \
             if book.br_publisher else ''
 
-        for br in book.bookreaded:
-            form.start.data = br.start
-            form.finish.data = br.finish
-            form.opinion.data = br.opinion
-            form.valoration.data = br.valoration
-            for pur in book.bookreaded[0].purchased:
-                form.price.data = pur.price
-                form.purchased.data = pur.purchased
-                if pur.br_purchasedbookshop:
-                    form.bookshop.data = pur.br_purchasedbookshop.name
-
         img = book.cover
         ok = False
-    return render_template('newbook.html', form=form, img=img, ok=ok, update=True)
+
+    return render_template('newbook.html', form=form, img=img, ok=ok,
+                           update=True, readed=readed)
 
 
 @app.route('/newbook', methods=['GET', 'POST'])
@@ -256,7 +275,6 @@ def newbook():
         # The cover (is a file)
         try:
             book = Book()
-            bookreaded = BookReaded()
             result = bookform2book(form, book)
         
             file = request.files['cover']
@@ -290,16 +308,17 @@ def newbook():
         # Inserting... if all was good...
         if not result:
             return render_template('newbook.html', form=form, img=img, ok=ok, update=False)
+
+        # Whose is this book?
+        if 'user_id' in session:
+            userbook = UserBook()
+            userbook.core_user = CoreUser.query.get(session['user_id']).id
+            book.users.append(userbook)
         try:
             db_session.begin()
             db_session.add(book)
             db_session.commit()
             g.idbook = book.id
-            br_result = bookform2bookreaded(form, bookreaded, book.id)
-            if bookreaded and br_result:
-                db_session.begin()
-                db_session.add(bookreaded)
-                db_session.commit()
             ok = True # With that it will show the modal window.
         except IntegrityError, e:
             flash(gettext('The book already exist.'), 'error')
@@ -318,6 +337,51 @@ def newbook():
     # it shows the form again. The ok parameter is to say to the view if this book
     # was inserted correctly and it will show a modal with information.
     return render_template('newbook.html', form=form, img=img, ok=ok, update=False)
+
+
+@app.route('/newbookreaded/<int:book_id>', methods=['GET', 'POST'])
+@login_required
+def newbookreaded(book_id):
+    """The new readed book view.
+
+    Get the form POST and create a new book readed.
+    """
+    form = BookReadedForm(request.form)
+    ok = False
+
+    book = Book.query.get(book_id)
+    if book:
+        img = book.cover
+    else:
+        img = None
+
+    if request.method == 'POST' and form.validate_on_submit():
+        try:
+            br = BookReaded()
+            result = bookreadedform2bookreaded(form, book_id, br)
+            if not result:
+                return render_template('newbookreaded.html', form=form, img=img,
+                                       ok=ok, update=False)
+
+            db_session.begin()
+            db_session.add(br)
+            db_session.commit()
+            g.idbook = book_id
+            ok = True # With that it will show the modal window.
+        except IntegrityError, e:
+            flash(gettext('The book already exist.'), 'error')
+            app.logger.exception('The book already exist: %s' % e)
+            db_session.rollback()
+        except SQLAlchemyError, e:
+            flash(gettext('There have been a database error.'), 'error')
+            app.logger.error('There have been a database error: %s' % e)
+            db_session.rollback()
+        except Exception, e:
+            flash(gettext('There have been a weird error.'), 'error')
+            app.logger.error('There have been a weird error: %s' % e)
+            db_session.rollback()
+
+    return render_template('newbookreaded.html', form=form, img=img, ok=ok, update=False)
 
 
 @app.route('/userbooks', methods=['GET', 'POST'])

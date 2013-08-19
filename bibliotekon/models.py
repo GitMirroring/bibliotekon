@@ -50,11 +50,19 @@ book_subject = Table('book_subject', Base.metadata,
                      Column('book', Integer, ForeignKey('book.id')),
                      Column('subject', Integer, ForeignKey('subject.id')))
 
-user_book = Table('user_book', Base.metadata,
-                  Column('id', Integer, primary_key=True),
-                  Column('private', Integer),
-                  Column('book', Integer, ForeignKey('book.id')),
-                  Column('core_user', Integer, ForeignKey('core_user.id')))
+
+class UserBook(Base):
+    __tablename__ = 'user_book'
+    __table_args = {'mysql_engine':'InnoDB'}
+
+    id = Column(Integer, primary_key=True)
+    book = Column(ForeignKey('book.id'), nullable=False)
+    core_user = Column(ForeignKey('core_user.id'), nullable=False, index=True)
+    private = Column(Integer, server_default="'1'")
+
+    book_obj = relationship('Book')
+    core_user_obj = relationship('CoreUser')
+
 
 class Book(Base):
     __tablename__ = 'book'
@@ -71,11 +79,12 @@ class Book(Base):
 
     authors = relationship('Author', secondary=book_author, backref="br_books")
     subjects = relationship('Subject', secondary=book_subject, backref="br_books")
-    users = relationship('CoreUser', secondary=user_book, backref="br_books")
-#    bookreaded = relationship('BookReaded', backref='br_book', lazy='dynamic',
-#                              uselist=False, cascade='merge, save-update, delete')
-#    bookwishlist = relationship('BookWishlist', backref='br_book', lazy='dynamic',
-#                                uselist=False)
+
+
+    users = relationship('UserBook',
+                         backref=backref('br_book'), 
+                         lazy='dynamic',
+                         cascade='merge, save-update, delete')
 
 
 class Author(Base):

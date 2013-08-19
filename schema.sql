@@ -234,6 +234,7 @@ create table if not exists purchased (
        id int(6) auto_increment,
        price float not null, -- price in Euros.
        bookshop int(6),
+       purchased date,
        constraint pk_purchased primary key (id),
        constraint fk_purchased_read foreign key (id) references book_readed(id) on delete cascade on update cascade,
        constraint fk_purchased_bookshop foreign key (bookshop) references bookshop(id) on delete set null on update cascade

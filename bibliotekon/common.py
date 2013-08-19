@@ -25,7 +25,7 @@ from bibliotekon import app
 from bibliotekon.forms import BookForm
 from bibliotekon.models import Book, Format, Publisher, Subject, Author
 from bibliotekon.models import Bookshop, BookReaded, Purchased, CoreUser
-from bibliotekon.models import user_book
+from bibliotekon.models import UserBook
 from bibliotekon.db.database import db_session
 
 
@@ -102,11 +102,6 @@ def bookform2book(form, book):
                     book.authors.append(author_obj)
                 else:
                     book.authors.append(author)
-
-        # Whose is this book?
-        if 'user_id' in session:
-            core_user = CoreUser.query.get(session['user_id'])
-            book.users.append(core_user)
     except AttributeError, e:
         flash('There are application errors. You can contact with sysadmin of the site.',
               'error')
@@ -116,34 +111,43 @@ def bookform2book(form, book):
     return True
 
 
-def bookform2bookreaded(form, br, book_id):
+def bookreadedform2bookreaded(form, book_id, br):
+    """Convert a BookReadedForm object to BookReaded model.
+    
+    It converts from BookReadedForm object to Book model including all its database
+    models (Purshased, etc - you can look at models.py file). For that task we
+    need the book identifier.
+    """
     try:
-        br = None
-        ub = None
-        if 'user_id' in session:
-            ub = db_session.query(user_book) \
-                .filter(user_book.c.core_user == session['user_id']) \
-                .filter(user_book.c.book == book_id).one()
-        if not user_book:
-            return False
-
         # The book readed
-        if form.isbn.data and (form.start.data or form.finish.data or form.opinion.data or form.valoration.data or form.price.data or form.purchased.data):
+        if form.start.data or form.finish.data or form.opinion.data or form.valoration.data or form.price.data or form.purchased.data:
             purchased = None
             is_there_br = False
             is_there_purchased = False
+            ub = None
 
-            br = BookReaded \
-                .query \
-                .join(user_book, user_book.c.id == BookReaded.id) \
-                .join(Book, Book.id == user_book.c.book) \
-                .filter(Book.isbn == form.isbn.data).first()
-            if not br:
-                br = BookReaded()
+            if 'user_id' in session:
+                br_aux = BookReaded \
+                    .query \
+                    .join(UserBook, UserBook.id == BookReaded.id) \
+                    .filter(UserBook.book == book_id) \
+                    .filter(UserBook.core_user == session['user_id']) \
+                    .first()
             else:
+                return False
+
+            if not br_aux:
+                ub = UserBook \
+                    .query \
+                    .filter(UserBook.core_user == session['user_id']) \
+                    .filter(UserBook.book == book_id).first()
+                if not ub:
+                    return False
+                br.id = ub.id
+            else:
+                br.id = br_aux.id
                 is_there_br = True
 
-            br.id = ub.id
             br.start = None if not form.start.data else form.start.data
             br.finish = None if not form.finish.data else form.finish.data
             br.opinion = None if not form.opinion.data else form.opinion.data

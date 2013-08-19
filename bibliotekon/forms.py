@@ -63,7 +63,11 @@ class BookForm(Form):
     author = TextField('Author', [length(max=80), Optional()])
     publisher = TextField('Publisher', [length(max=50), Optional()])
     description = TextAreaField('Description')
-    
+
+    # Cover field hidden
+    hidden_cover = HiddenField()
+
+class BookReadedForm(Form):
     # Book readed information
     start = DateField('Start', [Optional()])
     finish = DateField('Finish', [Optional()])
@@ -74,6 +78,3 @@ class BookForm(Form):
     price = DecimalField('Price', [PurchasedValidator])
     purchased = DateField('Purchased date', [Optional()])
     bookshop = TextField('Bookshop', [length(max=100)])
-
-    # Cover field hidden
-    hidden_cover = HiddenField()
