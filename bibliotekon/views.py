@@ -138,6 +138,21 @@ def changebook(book_id):
     readed = False
     form = BookForm(request.form)
     book = Book.query.get(book_id)
+    
+    # If the book existed but the user had not this book...
+    if 'user_id' in session:
+        userbook = UserBook \
+            .query \
+            .filter(UserBook.book == book_id) \
+            .filter(UserBook.core_user == session['user_id']) \
+            .first()
+        if not userbook:
+            userbook = UserBook()
+            userbook.core_user = CoreUser.query.get(session['user_id']).id
+            book.users.append(userbook)
+        else:
+            if BookReaded.query.get(userbook.id):
+                readed = True
 
     if request.method == 'POST' and form.validate_on_submit():
         try:
@@ -147,21 +162,6 @@ def changebook(book_id):
 
             bookform2book(form, book) # Get and set the book with the nuew data
                                       # from the form.
-
-            # If the book existed but the user had not this book...
-            if 'user_id' in session:
-                userbook = UserBook \
-                    .query \
-                    .filter(UserBook.book == book_id) \
-                    .filter(UserBook.core_user == session['user_id']) \
-                    .first()
-                if not userbook:
-                    userbook = UserBook()
-                    userbook.core_user = CoreUser.query.get(session['user_id']).id
-                    book.users.append(userbook)
-                else:
-                    if BookReaded.query.get(userbook.id):
-                        readed = True
 
             # The cover (is a file)
             file = request.files['cover'] if request.files else None
@@ -346,8 +346,65 @@ def changebookreaded(book_id):
 
     Get the id of the book to change and show the form to update it.
     """
+    form = BookReadedForm(request.form)
     ok = False
-    
+    readed = True
+
+    book = Book.query.get(book_id)
+    if book:
+        img = book.cover
+    else:
+        img = None
+
+    br = BookReaded \
+        .query \
+        .join(UserBook, UserBook.id == BookReaded.id) \
+        .filter(UserBook.book == book_id) \
+        .filter(UserBook.core_user == session['user_id']) \
+        .first()
+
+    if request.method == 'POST' and form.validate_on_submit():
+        try:
+            result = bookreadedform2bookreaded(form, book_id, br)
+            if not result:
+                return render_template('newbookreaded.html', form=form, img=img,
+                                       ok=ok, update=True)
+            db_session.begin()
+            db_session.add(br)
+            db_session.commit()
+            g.idbook = book_id
+            ok = True # With that it will show the modal window.
+        except IntegrityError, e:
+            flash(gettext('The book already exist.'), 'error')
+            app.logger.exception('The book already exist: %s' % e)
+            db_session.rollback()
+        except SQLAlchemyError, e:
+            flash(gettext('There have been a database error.'), 'error')
+            app.logger.error('There have been a database error: %s' % e)
+            db_session.rollback()
+        except IOError, e:
+            flash(gettext('There was an error uploading the cover.'), 'warning')
+            app.logger.exception('There was an error uploading the cover: %s' % e)
+            ok = False
+            db_session.rollback()
+            return render_template('newbookreaded.html', form=form, img=img,
+                                   ok=ok, update=True)
+    else:
+        form.start.data = br.start
+        form.finish.data = br.finish
+        form.opinion.data = br.opinion
+        form.valoration.data = br.valoration
+        for purchased in br.purchased:
+            form.price.data = purchased.price
+            form.purchased.data = purchased.purchased
+            if purchased.br_purchasedbookshop:
+                form.bookshop.data = purchased.br_purchasedbookshop.name
+
+        img = book.cover
+        ok = False
+
+    return render_template('newbookreaded.html', form=form, img=img, ok=ok,
+                           update=True, readed=readed)
 
 
 @app.route('/newbookreaded/<int:book_id>', methods=['GET', 'POST'])

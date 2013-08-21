@@ -28,6 +28,13 @@
     </div>
     <div class="item">{{ _('Publisher') }}: {{ book.br_publisher.name }}</div>
     <div class="item">{{ _('Description') }}: {{ book.description if book.description }}</div>
+    <ul class="nav nav-pills">
+      <li>
+        <a href="{{ url_for('changebook', book_id=book.id) }}">
+            {{ _('Change') }}
+        </a>
+      </li>
+    </ul>
   </div>
 
   <div class="span5">
@@ -55,6 +62,13 @@
         <div class="item">
           {{ _('Valoration') }}: {{ bookreaded.valoration }}
         </div>
+        <ul class="nav nav-pills">
+          <li>
+            <a href="{{ url_for('changebookreaded', book_id=book.id) }}">
+            {{ _('Change') }}
+            </a>
+          </li>
+        </ul>
       {% endif %}
   </div>
 </div>
