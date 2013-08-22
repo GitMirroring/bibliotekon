@@ -38,6 +38,7 @@
 <div class="container-fluid">
   <div class="row-fluid">
     <div class="span12">
+      {% if session['user_id'] %}
       <ul class="nav nav-pills">
         <li>
           <a href="#" class="delete">
@@ -52,7 +53,7 @@
                  'class':'btn btn-close', 'data-dismiss':'modal', 'label': _('Cancel')},
                 {'href':url_for('delbook', book_id=book.id),
                  'class':'btn', 'label':_('Yes, delete it')}]) }}
-
+      {% endif %}
       {% block book %}{% endblock %}
     </div>
   </div>

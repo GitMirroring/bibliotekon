@@ -42,6 +42,7 @@
     {% block head %}{% endblock %}
   </head>
   <body>
+    <div id="wrap">
     <!--------------------------- The navigation bar -------------------------->
     <!-- We can choose between navbar-fixed-top or navbar-static-top. If we use
          the second option then we need this CSS code: 
@@ -86,7 +87,17 @@
     {% block content %}{% endblock %}
 
     <!--------------------------------- The footer ---------------------------->
-    {% block footer %}Copyright &copy; Román Ginés Martínez Ferrández - All code is GPLv3 and it uses jQuery and Bootstrap{% endblock %}
+    <div id="push"></div>
+    </div>
+    {% block footer %}
+    <div id="footer">
+      <div class="container">
+         <p class="muted credit text-center">
+      Copyright &copy; Román Ginés Martínez Ferrández - All code is GPLv3 and it uses jQuery and Bootstrap
+         </p>
+      </div>
+    </div>
+    {% endblock %}
 
     <!-- JavaScript -->
     <script>
