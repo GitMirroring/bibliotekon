@@ -38,6 +38,7 @@ from bibliotekon.util.file import make_sure_path_exists, allowed_file
 from bibliotekon.common import bookform2book, bookreadedform2bookreaded
 from bibliotekon.auth.models import CoreUser
 
+from bibliotekon.lib.pyol import OpenLibrary
 
 @app.route('/bookbyisbn/<isbn>')
 @login_required
@@ -50,6 +51,7 @@ def book_by_isbn(isbn):
     json_data = {}
     search = (Book.isbn == isbn)
     book = Book.query.filter(search).first()
+    # Firstly see into our database.
     if book:
         json_data['id'] = book.id
         json_data['title'] = book.title
@@ -67,6 +69,12 @@ def book_by_isbn(isbn):
             json_data['core_user'] = session['user_id'] in [user.id for user in book.users ]
         else:
             json_data['core_user'] = False
+    # If is not the book into our database then we load information from OpenLibrary
+    else:
+        ol = OpenLibrary()
+        book = ol.get_book(isbn)
+        json_data['title'] = book.title
+
     return json.dumps(json_data)
 
 

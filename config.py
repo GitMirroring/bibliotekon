@@ -38,6 +38,6 @@ UPLOAD_FOLDER = 'static/uploads'
 COVER_SUBFOLDER = 'cover'
 ALLOWED_EXTENSIONS = set(['txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif'])
 
-DATABASE = 'mysql://roman:roman@localhost/bibliotekon'
+DATABASE = 'mysql://roman:roman@localhost/bibliotekon?charset=utf8'
 USERNAME = 'roman'
 PASSWORD = 'roman'

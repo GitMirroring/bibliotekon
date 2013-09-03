@@ -157,7 +157,8 @@
 {% endblock %}
 
 {% block script %}
-
+<script src="{{ url_for('static', filename='js/jquery.blockUI.js') }}">
+</script>
 <script>
 /*
 @licstart  The following is the entire license notice for the 
@@ -209,7 +210,7 @@ $(document).ready(function(){
    */
   $.each($('.readonly'), function(index, value){
     if ($(this).val().length > 0) {
-      $(this).attr('readonly', '');
+      $(this).attr('readonly', 'readonly');
     }
   });
 
@@ -253,6 +254,24 @@ $(document).ready(function(){
   });
 
 {% if not update %}
+  $(document).on('ajaxStart', function(){
+    //$.blockUI({ message: "{{ _('Searching books with indicated ISBN...') }}" }); 
+    $.blockUI({ 
+      message: "{{ _('Searching books with indicated ISBN...') }}",
+      css: { 
+        border: 'none', 
+        padding: '15px', 
+        backgroundColor: '#000', 
+        '-webkit-border-radius': '10px', 
+        '-moz-border-radius': '10px', 
+        opacity: .5, 
+        color: '#fff' 
+      } }); 
+  });
+  $(document).on('ajaxStop', function(){
+    setTimeout($.unblockUI, 1000); 
+  });
+
   /*
    * This function loads book information when user type the ISBN and exit from
    * isbn input field.
@@ -267,7 +286,8 @@ $(document).ready(function(){
         $('.book_').prop('readonly', false);
         if (!$.isEmptyObject(json)) {
           // If the book exists, then we will change this book.
-          $('form').attr('action', '/changebook/' + json['id']);
+          if (json['id'])
+            $('form').attr('action', '/changebook/' + json['id']);
 
           // If this book is from this user then we show the modal.
           if (json['core_user']) {
