@@ -27,6 +27,9 @@
     <div class="span12">
       <ul class="breadcrumb">
         <li><a href="{{ url_for('index') }}">Home</a> <span class="divider">/</span></li>
+        {% if where == 'userbooks' %}
+        <li><a href="{{ url_for('userbooks') }}">{{ _('My books') }}</a> <span class="divider">/</span></li>
+        {% endif %}
         <li class="active">{{ _('Book Information') }}</li>
       </ul>
     </div>

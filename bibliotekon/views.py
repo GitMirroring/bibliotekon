@@ -40,6 +40,7 @@ from bibliotekon.auth.models import CoreUser
 
 from bibliotekon.lib.pyol import OpenLibrary
 
+
 @app.route('/bookbyisbn/<isbn>')
 @login_required
 def book_by_isbn(isbn):
@@ -81,8 +82,8 @@ def book_by_isbn(isbn):
     return json.dumps(json_data)
 
 
-@app.route('/book/<int:book_id>')
-def book(book_id):
+@app.route('/book/<where>/<int:book_id>')
+def book(where, book_id):
     """The book view (details).
 
     Get the id of the book and show it.
@@ -100,7 +101,7 @@ def book(book_id):
             .filter(Book.id == book.id) \
             .filter(UserBook.core_user == session['user_id']).first()
 
-    return render_template('book.html', book=book, bookreaded=bookreaded)
+    return render_template('book.html', book=book, bookreaded=bookreaded, where=where)
 
 
 @app.route('/delbook/<int:book_id>', methods=['GET', 'POST'])
