@@ -43,7 +43,12 @@ def login():
         if user:
             # set up login in session
             session['user_id'] = user.id
-            session['username'] = ", ".join(["%s" % (v) for v in {user.username, user.email}])
+            if user.username and user.email:
+                session['username'] = ", ".join(["%s" % (v) for v in {user.username, user.email}])
+            elif user.username:
+                session['username'] = user.username
+            else:
+                session['username'] = user.email
             return redirect(url_for('index'))
         flash(gettext('Username or password error'), 'error')
     return render_template('login.html', form=form)

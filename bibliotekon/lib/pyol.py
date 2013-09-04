@@ -150,7 +150,9 @@ class Author:
     """
     def __init__(self, url = None, name = None):
         self.url = url
-        self.name = name
+        list_aux = name.split()
+        self.name = list_aux[0] if list_aux else ''
+        self.surname = ' '.join(list_aux[1:]) if list_aux else ''
 
 
     @staticmethod

@@ -47,13 +47,13 @@
          [{'href':'/', 'class':'btn', 'label':_('Got to home')},
           {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
           {'href':'/newbookreaded/'~g.idbook, 'class':'btn', 'label':_('Add a new readed book')},
-          {'href':'/book/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
+          {'href':'/book/home/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
 {% else %}
 {{ modal('modal', _('Book'), _('The book have been changed/inserted and it is into your readed books'),
          _('You can choose between the next options.'),
          [{'href':'/', 'class':'btn', 'label':_('Got to home')},
           {'href':'/newbook', 'class':'btn', 'label':_('Create a new book')},
-          {'href':'/book/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
+          {'href':'/book/home/'~g.idbook, 'class':'btn', 'label':_('View this book')}]) }}
 {% endif %}
 
 <!-- The contents of the page. -->

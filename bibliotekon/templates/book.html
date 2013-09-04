@@ -87,44 +87,44 @@
         {% for purchased in bookreaded.purchased %}
           <div class="item">
             <p class="mylead">
-              <strong>{{ _('Purchased date') }}:</strong> {{ purchased.purchased }}
+              <strong>{{ _('Purchased date') }}:</strong> {{ purchased.purchased if purchased.purchased }}
             </p>
           </div>
 
           <div class="item">
             <p class="mylead">
               <strong>{{ _('Purchased bookshop') }}:</strong>
-              {{ purchased.br_purchasedbookshop.name }}
+              {{ purchased.br_purchasedbookshop.name if purchased.br_purchasedbookshop.name }}
             </p>
           </div>
           
           <div class="item">
             <p class="mylead">
-              <strong>{{ _('Price') }}:</strong> {{ purchased.price }}
+              <strong>{{ _('Price') }}:</strong> {{ purchased.price if purchased.price }}
             </p>
           </div>
         {% endfor %}
         <div class="item">
           <p class="mylead">
-            <strong>{{ _('Read start') }}:</strong> {{ bookreaded.start }}
+            <strong>{{ _('Read start') }}:</strong> {{ bookreaded.start if bookreaded.start }}
           </p>
         </div>
 
         <div class="item">
           <p class="mylead">
-            <strong>{{ _('Read finish') }}:</strong> {{ bookreaded.finish }}
+            <strong>{{ _('Read finish') }}:</strong> {{ bookreaded.finish if bookreaded.finish }}
           </p>
         </div>
 
         <div class="item">
           <p class="mylead">
-            <strong>{{ _('Opinion') }}:</strong> {{ bookreaded.opinion }}
+            <strong>{{ _('Opinion') }}:</strong> {{ bookreaded.opinion if bookreaded.opinion }}
           </p>
         </div>
 
         <div class="item">
           <p class="mylead">
-            <strong>{{ _('Valoration') }}:</strong> {{ bookreaded.valoration }}
+            <strong>{{ _('Valoration') }}:</strong> {{ bookreaded.valoration if bookreaded.valoration }}
           </p>
         </div>
       {% elif session['user_id'] %}

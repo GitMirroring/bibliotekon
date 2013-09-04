@@ -77,6 +77,12 @@ def book_by_isbn(isbn):
         json_data['title'] = book.title + (', ' + book.subtitle if book.subtitle else '')
         json_data['description'] = book.excerpts[0].comment if book.excerpts else ''
         json_data['pages'] = book.number_of_pages
+        json_data['subject'] = ', '.join([ b.name for b in book.subjects ]) \
+            if book.subjects else ''
+        json_data['author'] = '; '.join([ a.surname + ', ' + a.name \
+                                              for a in book.authors ])
+        json_data['publisher'] = ', '.join([p.name for p in book.publishers ]) \
+            if book.publishers else ''
 
 
     return json.dumps(json_data)
