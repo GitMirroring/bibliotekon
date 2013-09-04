@@ -210,6 +210,7 @@ class Book:
         self.links = None
         self.weight = None
         self.title = None
+        self.subtitle = None
         self.url = None
         self.number_of_pages = None
         self.cover = None
@@ -241,6 +242,7 @@ class Book:
                            if 'links' in json else None
         self.weight = json['weight'] if 'weight' in json else None
         self.title = json['title'] if 'title' in json else None
+        self.subtitle = json['subtitle'] if 'subtitle' in json else None
         self.url = json['url'] if 'url' in json else None
         self.number_of_pages = json['number_of_pages'] if 'number_of_pages' in json else None
         self.cover = json['cover'] if 'cover' in json else None
@@ -251,7 +253,7 @@ class Book:
         self.authors = [ Author.get_author_from_dict(d['url'], d['name']) \
                              for d in json['authors'] ] \
                              if 'authors' in json else None
-        self.excerpts = [ Excerpt.get_exerpt_from_dict(d['comment'], d['text']) \
+        self.excerpts = [ Excerpt.get_excerpt_from_dict(d['comment'], d['text']) \
                               for d in json['excerpts'] ] \
                               if 'excerpts' in json else None
         self.publish_places = self.publish_places = [ 

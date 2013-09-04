@@ -73,7 +73,10 @@ def book_by_isbn(isbn):
     else:
         ol = OpenLibrary()
         book = ol.get_book(isbn)
-        json_data['title'] = book.title
+        json_data['title'] = book.title + (', ' + book.subtitle if book.subtitle else '')
+        json_data['description'] = book.excerpts[0].comment if book.excerpts else ''
+        json_data['pages'] = book.number_of_pages
+
 
     return json.dumps(json_data)
 

@@ -120,3 +120,24 @@ body {
         padding-right: 20px;
     }
 }
+
+/* With these styles we can write on the images */
+.my_image { 
+   position: relative; 
+   width: 100%; /* for IE 6 */
+}
+
+div.my_image p { 
+   position: absolute; 
+   top: 180px; 
+   left: 0; 
+   width: 100%; 
+}
+
+p span { 
+   color: white; 
+   font: bold 14px Helvetica, Sans-Serif;
+   background: rgb(0, 0, 0); /* fallback color */
+   background: rgba(0, 0, 0, 0.7);
+   padding: 5px; 
+}

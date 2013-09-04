@@ -36,7 +36,7 @@
         <li class="span3">
           <a href="{{ url_for('book', book_id=book.id) }}" 
              class="thumbnail well">
-            <img src="{{ book.cover if book.cover else 'static/img/no_image_400x300_t.png' }}" alt="{{ book.title }}">
+            <img src="{{ book.cover if book.cover else 'static/img/no_image_400x300_t.png' }}" alt="{{ book.title }}" style="max-height: 250px">
             <h3>{{ book.title }}</h3>
             <p>{{ book.description if book.description else _('There is not description for this book') }}</p>
           </a>
