@@ -29,9 +29,11 @@ app = Flask(__name__)
 app.config.from_object('config')
 
 from bibliotekon.auth.views import mod as authMod
+from bibliotekon.user.views import mod as userMod
 from bibliotekon.views import *
 
 app.register_blueprint(authMod)
+app.register_blueprint(userMod, url_prefix='/user')
 
 
 # The i18n and l10n with Flask-Babel

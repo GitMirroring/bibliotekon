@@ -74,9 +74,10 @@ $(document).ready(function(){
         <h2>{{ _('Sign up') }}</h2>
         {{ form.username(class="input-block-level", placeholder=_("Username")) }}
         {{ form.email(class="input-block-level", placeholder=_("E-mail")) }}
-        {{ form.passwd(class="input-block-level", placeholder=_("Password")) }}
         {{ form.name(class="input-block-level", placeholder=_("Name")) }}
         {{ form.lname(class="input-block-level", placeholder=_("Last Name")) }}
+        {{ form.passwd(class="input-block-level", placeholder=_("Password")) }}
+        {{ form.passwdrepeat(class="input-block-level", placeholder=_("Repeat password")) }}
         <button type="submit" value="Sign up" class="btn btn-large">{{ _('Sign up') }}</button>
       </form>
     </div>

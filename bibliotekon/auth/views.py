@@ -22,6 +22,7 @@ from flask import session
 from flask.ext.babel import gettext
 
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+
 from bibliotekon import app
 from bibliotekon.auth.forms import LoginForm, RegistrationForm
 from bibliotekon.auth.models import CoreUser

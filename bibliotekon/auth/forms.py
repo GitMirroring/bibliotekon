@@ -18,7 +18,7 @@
 #along with Foobar.  If not, see <http://www.gnu.org/licenses/>.
 
 from flask.ext.wtf import Form, TextField, PasswordField, Required, Email
-from flask.ext.wtf import ValidationError, Optional
+from flask.ext.wtf import ValidationError, Optional, EqualTo
 from flask.ext.babel import gettext
 
 
@@ -39,6 +39,8 @@ def UsernameOrEmail(form, field):
 class RegistrationForm(Form):
     username = TextField('Username', [UsernameOrEmail])
     email = TextField('E-mail', [Email(), UsernameOrEmail, Optional()])
-    passwd = PasswordField('Password', [Required(gettext('The password is required.'))])
+    passwd = PasswordField('Password', [Required(gettext('The password is required.')),
+                                        EqualTo('passwdrepeat', message='Passwords must match')])
+    passwdrepeat = PasswordField('Password repeat')
     name = TextField('Name')
     lname = TextField('Last name')

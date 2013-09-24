@@ -67,7 +67,17 @@
             </ul>
             <ul class="nav pull-right">
               {% if session['user_id'] %}
-              <li><a href="">{{ session['username'] }}</a></li>
+              <li class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                  {{ session['username'] }}
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a href="{{ url_for('user.home') }}">{{ _('My profile') }}</a></li>
+                  <li class="divider"></li>
+                  <li>Dos</li>
+                </ul>
+              </li>
+              
               <li><a href="{{ url_for('logout') }}">{{ _('Logout') }}</a></li>
               {% else %}
               <li><a href="{{ url_for('login') }}">{{ _('Login') }}</a></li>

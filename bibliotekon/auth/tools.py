@@ -42,6 +42,22 @@ def register_user(request, form):
     return user
 
 
+def update_user(user, form):
+    """Handle user update information """
+    init_db()
+
+    user.username = None if not form.username.data else form.username.data
+    user.email = None if not form.email.data else form.email.data
+    if form.passwd.data:
+        user.passwd = auth_lib.bcrypt_gen_password_hash(form.passwd.data)
+    user.name = None if not form.name.data else form.name.data
+    user.lname = None if not form.lname.data else form.lname.data
+
+    db_session.begin()
+    db_session.merge(user)
+    db_session.commit()
+
+
 def check_login(username, passwd, username_might_be_email=False):
     """Handle login action """
 

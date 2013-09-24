@@ -471,14 +471,29 @@ def newbookreaded(book_id):
 
 
 @app.route('/userbooks', methods=['GET', 'POST'])
+@app.route('/userbooks/<int:page>', methods=['GET', 'POST'])
+@app.route('/userbooks/<int:books_per_page>/<int:page>', methods=['GET', 'POST'])
 @login_required
-def userbooks():
+def userbooks(books_per_page=24, page=0):
     """The user books view.
 
-    It shows the user books in a list.
+    It shows the user books in a list from start to end. There is pagination.
     """
-    books = Book \
+    start = books_per_page * page
+    end = books_per_page * (page + 1)
+    the_query = Book \
         .query \
         .join(UserBook, UserBook.book == Book.id) \
-        .filter(UserBook.core_user == session['user_id']).all()
-    return render_template('userbooks.html', books=books)
+        .filter(UserBook.core_user == session['user_id']) \
+        .order_by(Book.id)
+
+    total_rows = the_query.count()
+    remainder = total_rows % books_per_page
+    number_of_pages = (total_rows // books_per_page) + 1 \
+        if remainder else total_rows // books_per_page
+
+    books = the_query.slice(start, end)
+
+    return render_template('userbooks.html', books=books,
+                           total_books=total_rows, page=page,
+                           number_of_pages=number_of_pages)
