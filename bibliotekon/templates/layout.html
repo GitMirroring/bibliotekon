@@ -63,6 +63,16 @@
               {% if session['user_id'] %}
               <li><a href="{{ url_for('newbook') }}">{{ _('New book') }}</a></li>
               <li><a href="{{ url_for('userbooks') }}">{{ _('My books') }}</a></li>
+              <li class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                  {{ _('Wishlist') }}
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a href="{{ url_for('wishlist') }}">{{ _('View') }}</a></li>
+                  <li class="divider"></li>
+                  <li><a href="{{ url_for('newbook', wishlist='wishlist') }}">{{ _('New') }}</a></li>
+                </ul>
+              </li>
               {% endif %}
             </ul>
             <ul class="nav pull-right">
@@ -73,8 +83,10 @@
                 </a>
                 <ul class="dropdown-menu">
                   <li><a href="{{ url_for('user.home') }}">{{ _('My profile') }}</a></li>
+                  <!--
                   <li class="divider"></li>
                   <li>Dos</li>
+                  -->
                 </ul>
               </li>
               

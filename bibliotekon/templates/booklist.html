@@ -28,7 +28,7 @@
         {% if 'change' in info %}
         <li><a href="{{ url_for('book', book_id=g.idbook) }}">{{ _('Book') }}</a> <span class="divider">/</span></li>
         {% endif %}
-        <li class="active">{{ _('My Books') }}</li>
+        <li class="active">{{ title }}</li>
       </ul>
     </div>
   </div>
@@ -39,8 +39,13 @@
 <div class="container-fluid">
   <div class="row-fluid">
     <div class="span12">
-      <h2>{{ _('My Books') }}</h2>
+      <h2>{{ title }}</h2>
 
+      {% if not total_books %}
+      <p class="mylead text-center">
+        {{ _('There are not books') }}.
+      </p>
+      {% else %}
       <div class="pagination pagination-centered">
         <ul>
           {% if page == 0 %}
@@ -124,6 +129,7 @@
           {% endif %}
         </ul>
       </div>
+      {% endif %}
     </div>
   </div>
 </div>
