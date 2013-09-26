@@ -46,6 +46,9 @@
         {{ _('There are not books') }}.
       </p>
       {% else %}
+
+      <!-- Pagination at the top of the page -->
+      {% if number_of_pages > 1 %}
       <div class="pagination pagination-centered">
         <ul>
           {% if page == 0 %}
@@ -75,7 +78,9 @@
           {% endif %}
         </ul>
       </div>
+      {% endif %}
 
+      <!-- List of books of this page -->
      {% set count = 0 %}
      {% for book in books %}
      {% if not count %}
@@ -102,6 +107,8 @@
       {% endfor %}
       </ul>
 
+      <!-- Pagination at the bottom of the page -->
+      {% if number_of_pages > 1 %}
       <div class="pagination pagination-centered">
         <ul>
           {% if page == 0 %}
@@ -129,6 +136,7 @@
           {% endif %}
         </ul>
       </div>
+      {% endif %}
       {% endif %}
     </div>
   </div>

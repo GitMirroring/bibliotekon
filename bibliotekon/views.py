@@ -338,6 +338,15 @@ def newbook(wishlist=None):
             db_session.begin()
             db_session.add(book)
             db_session.commit()
+
+            # Insert the book into wishlist?
+            if wishlist is not None:
+                wishlist = BookWishlist()
+                wishlist.id = book.id
+                db_session.begin()
+                db_session.add(wishlist)
+                db_session.commit()
+
             g.idbook = book.id
             ok = True # With that it will show the modal window.
         except IntegrityError, e:
@@ -479,7 +488,8 @@ def newbookreaded(book_id):
 def userbooks(books_per_page=24, page=0):
     """The user books view.
 
-    It shows the user books in a list from start to end. There is pagination.
+    It shows the user books in a list from start to end. The wishlist does not
+    appear. There is pagination.
     """
     where = 'userbooks'
     title = gettext('My books')
@@ -489,6 +499,7 @@ def userbooks(books_per_page=24, page=0):
     the_query = Book \
         .query \
         .join(UserBook, UserBook.book == Book.id) \
+        .join(BookWishlist, BookWishlist.id != Book.id) \
         .filter(UserBook.core_user == session['user_id']) \
         .order_by(Book.id)
 
@@ -523,8 +534,8 @@ def wishlist(books_per_page=24, page=0):
     the_query = Book \
         .query \
         .join(UserBook, UserBook.book == Book.id) \
+        .join(BookWishlist, BookWishlist.id == Book.id) \
         .filter(UserBook.core_user == session['user_id']) \
-        .filter(UserBook.id == BookWishlist.id) \
         .order_by(Book.id)
 
     total_rows = the_query.count()
