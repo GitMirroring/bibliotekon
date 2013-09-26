@@ -479,6 +479,7 @@ def userbooks(books_per_page=24, page=0):
 
     It shows the user books in a list from start to end. There is pagination.
     """
+    where = 'userbooks'
     start = books_per_page * page
     end = books_per_page * (page + 1)
     the_query = Book \
@@ -494,6 +495,7 @@ def userbooks(books_per_page=24, page=0):
 
     books = the_query.slice(start, end)
 
-    return render_template('userbooks.html', books=books,
+    return render_template('booklist.html', books=books,
                            total_books=total_rows, page=page,
-                           number_of_pages=number_of_pages)
+                           number_of_pages=number_of_pages,
+                           where=where)

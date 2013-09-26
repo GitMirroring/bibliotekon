@@ -47,7 +47,7 @@
           <li class="disabled"><a href="#">Prev</a></li>
           {% else %}
           <li>
-            <a href="#" class="prevnext" data-href={{ url_for('userbooks', page=page-1) }}>
+            <a href="#" class="prevnext" data-href={{ url_for(where, page=page-1) }}>
               Prev
             </a>
           </li>
@@ -56,14 +56,14 @@
           {% if i == page %}
           <li class="active"><a href="#">{{ i + 1 }}</a></li>
           {% else %}
-          <li><a href="{{ url_for('userbooks', page=i) }}">{{ i + 1 }}</a></li>
+          <li><a href="{{ url_for(where, page=i) }}">{{ i + 1 }}</a></li>
           {% endif %}
           {% endfor %}
           {% if page == number_of_pages - 1 %}
           <li class="disabled"><a href="#">Next</a></li>
           {% else %}
           <li>
-            <a href="#" class="prevnext" data-href={{ url_for('userbooks', page=page+1) }}>
+            <a href="#" class="prevnext" data-href={{ url_for(where, page=page+1) }}>
               Next
             </a>
           </li>
@@ -77,7 +77,7 @@
       <ul class="thumbnails">
      {% endif %}
         <li class="span2">
-          <a href="{{ url_for('book', where='userbooks', book_id=book.id) }}">
+          <a href="{{ url_for('book', where=where, book_id=book.id) }}">
             <div class="my_image">
               <img src="{{ book.cover if book.cover else 'static/img/no_image_165x250.png' }}"
                    class="img-polaroid" 
@@ -103,7 +103,7 @@
           <li class="disabled"><a href="#">Prev</a></li>
           {% else %}
           <li>
-            <a href="#" class="prevnext" data-href={{ url_for('userbooks', page=page-1) }}>
+            <a href="#" class="prevnext" data-href={{ url_for(where, page=page-1) }}>
               Prev
             </a>
           {% endif %}
@@ -111,14 +111,14 @@
           {% if i == page %}
           <li class="active"><a href="#">{{ i + 1 }}</a></li>
           {% else %}
-          <li><a href="{{ url_for('userbooks', page=i) }}">{{ i + 1 }}</a></li>
+          <li><a href="{{ url_for(where, page=i) }}">{{ i + 1 }}</a></li>
           {% endif %}
           {% endfor %}
           {% if page == number_of_pages - 1 %}
           <li class="disabled"><a href="#">Next</a></li>
           {% else %}
           <li>
-            <a href="#" class="prevnext" data-href={{ url_for('userbooks', page=page+1) }}>
+            <a href="#" class="prevnext" data-href={{ url_for(where, page=page+1) }}>
               Next
             </a>
           {% endif %}
