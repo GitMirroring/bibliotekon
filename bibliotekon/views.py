@@ -25,7 +25,7 @@ from flask.ext.babel import gettext
 
 from werkzeug.utils import secure_filename
 
-from sqlalchemy import and_, func
+from sqlalchemy import and_, func, not_
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 from bibliotekon import app
@@ -37,6 +37,7 @@ from bibliotekon.auth.lib import login_required
 from bibliotekon.db.database import db_session, init_db
 from bibliotekon.util.file import make_sure_path_exists, allowed_file
 from bibliotekon.common import bookform2book, bookreadedform2bookreaded
+from bibliotekon.common import get_wishlist_from_book_id
 from bibliotekon.auth.models import CoreUser
 
 from bibliotekon.lib.pyol import OpenLibrary
@@ -342,7 +343,7 @@ def newbook(wishlist=None):
             # Insert the book into wishlist?
             if wishlist is not None:
                 wishlist = BookWishlist()
-                wishlist.id = book.id
+                wishlist.id = userbook.id
                 db_session.begin()
                 db_session.add(wishlist)
                 db_session.commit()
@@ -464,6 +465,11 @@ def newbookreaded(book_id):
             db_session.add(br)
             db_session.commit()
             g.idbook = book_id
+            bw_object = get_wishlist_from_book_id(book_id)
+            if bw_object is not None:
+                db_session.begin()
+                db_session.delete(bw_object)
+                db_session.commit()
             ok = True # With that it will show the modal window.
         except IntegrityError, e:
             flash(gettext('The book already exist.'), 'error')
@@ -496,11 +502,12 @@ def userbooks(books_per_page=24, page=0):
     start = books_per_page * page
     end = books_per_page * (page + 1)
 
+    wishlist_idlist = BookWishlist.query.values(BookWishlist.id)
     the_query = Book \
         .query \
         .join(UserBook, UserBook.book == Book.id) \
-        .join(BookWishlist, BookWishlist.id != Book.id) \
         .filter(UserBook.core_user == session['user_id']) \
+        .filter(not_(UserBook.id.in_(wishlist_idlist))) \
         .order_by(Book.id)
 
     total_rows = the_query.count()
@@ -534,7 +541,7 @@ def wishlist(books_per_page=24, page=0):
     the_query = Book \
         .query \
         .join(UserBook, UserBook.book == Book.id) \
-        .join(BookWishlist, BookWishlist.id == Book.id) \
+        .join(BookWishlist, BookWishlist.id == UserBook.id) \
         .filter(UserBook.core_user == session['user_id']) \
         .order_by(Book.id)
 

@@ -25,7 +25,7 @@ from bibliotekon import app
 from bibliotekon.forms import BookForm
 from bibliotekon.models import Book, Format, Publisher, Subject, Author
 from bibliotekon.models import Bookshop, BookReaded, Purchased, CoreUser
-from bibliotekon.models import UserBook
+from bibliotekon.models import UserBook, BookWishlist
 from bibliotekon.db.database import db_session
 
 
@@ -180,3 +180,18 @@ def bookreadedform2bookreaded(form, book_id, br):
         raise Exception(e)
 
     return True
+
+
+def get_wishlist_from_book_id(book_id):
+    """Return the wishlist book if the book with 'book_id' is a 
+    wishlist book. Otherwise return None.
+    """
+    the_query = BookWishlist.query \
+        .join(UserBook, UserBook.id == BookWishlist.id) \
+        .filter(UserBook.book == book_id)
+
+    if the_query.count():
+        print "bieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeen"
+        return the_query.first()
+    else:
+        return None

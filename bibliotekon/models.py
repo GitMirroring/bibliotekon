@@ -116,7 +116,6 @@ class BookReaded(Base):
     purchased = relationship('Purchased',
                              backref=backref('br_bookreaded'), 
                              lazy='dynamic',
-                             uselist=False,
                              cascade='merge, save-update, delete')
 
 
@@ -195,7 +194,7 @@ class BookshopAddress(Base):
     id = Column(Integer, primary_key=True)
 
     addrbookshop = relationship('AddrBookshop', backref='br_bookshopaddress',
-                                lazy='dynamic', uselist=False)
+                                lazy='dynamic')
 
 
 class Bookshop(Base):
@@ -206,9 +205,9 @@ class Bookshop(Base):
     logo = Column(String(200))
 
     addrbookshop = relationship('AddrBookshop', backref='br_addrbookshop',
-                                lazy='dynamic', uselist=False)
+                                lazy='dynamic')
     onlinebookshop = relationship('OnlineBookshop', backref='br_onlinebookshop',
-                                  lazy='dynamic', uselist=False)
+                                  lazy='dynamic')
     purchaseds = relationship('Purchased', backref='br_purchasedbookshop',
                               lazy='dynamic')
 

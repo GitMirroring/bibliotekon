@@ -27,7 +27,7 @@ from sqlalchemy import create_engine, Table, MetaData, select, and_
 import shutil, os
 
 
-catalog_old = MetaData('mysql://roman:roman@192.168.1.100/machafuko?charset=utf8')#&use_unicode=1')
+catalog_old = MetaData('mysql://roman:roman@192.168.1.104/machafuko?charset=utf8')#&use_unicode=1')
 
 catalog = MetaData('mysql://roman:roman@localhost/bibliotekon?charset=utf8')#&use_unicode=1')
 
