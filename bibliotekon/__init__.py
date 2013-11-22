@@ -32,7 +32,7 @@ from bibliotekon.auth.views import mod as authMod
 from bibliotekon.user.views import mod as userMod
 from bibliotekon.views import *
 
-app.register_blueprint(authMod)
+app.register_blueprint(authMod, url_prefix='/auth')
 app.register_blueprint(userMod, url_prefix='/user')
 
 

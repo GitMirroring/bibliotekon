@@ -8,7 +8,7 @@
   <div class="span2">
     <div class="thumbnail" 
          style="max-width: 200px; max-height: 150px; line-height: 20px;">
-      <img style="max-height: 150px" src="{{ book.cover if book.cover else url_for('static', filename='img/no_image_200x150.png') }}" />
+      <img style="max-height: 150px" src="{{ config['PREFIX'] + book.cover if book.cover else url_for('static', filename='img/no_image_200x150.png') }}" />
     </div>
   </div>
 

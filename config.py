@@ -22,7 +22,7 @@
 #_basedir = os.path.abspath(os.path.dirname(__file__))
 
 DEBUG = True
-SECRET_KEY = ''
+SECRET_KEY = 'asdfñj asdfñj saljf lasjf lñasjf lasjfls'
 
 # The languages for i18n and l10n with Flask-Babel.
 LANGUAGES = {
@@ -32,6 +32,9 @@ LANGUAGES = {
 
 # The application folder (relative path from run.py file).
 APP_FOLDER = 'bibliotekon'
+
+# If the app is installed inside of directory and it does not the root.
+PREFIX = ''
 
 STATIC_DIR = 'static'
 UPLOAD_FOLDER = 'static/uploads'

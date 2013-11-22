@@ -32,7 +32,7 @@ from bibliotekon.auth.lib import login_required
 mod = Blueprint('auth', __name__, template_folder = 'templates')
 
 
-@app.route('/login', methods=['GET', 'POST'])
+@mod.route('/login', methods=['GET', 'POST'])
 def login():
     """The login view.
     
@@ -55,7 +55,7 @@ def login():
     return render_template('login.html', form=form)
 
 
-@app.route('/logout', methods=['GET', 'POST'])
+@mod.route('/logout', methods=['GET', 'POST'])
 @login_required
 def logout():
     """The log out view.
@@ -67,7 +67,7 @@ def logout():
     return redirect(url_for('index'))
 
 
-@app.route('/register', methods=['GET', 'POST'])
+@mod.route('/register', methods=['GET', 'POST'])
 def register():
     """The registration view.
 

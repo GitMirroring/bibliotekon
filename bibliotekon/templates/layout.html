@@ -90,10 +90,10 @@
                 </ul>
               </li>
               
-              <li><a href="{{ url_for('logout') }}">{{ _('Logout') }}</a></li>
+              <li><a href="{{ url_for('auth.logout') }}">{{ _('Logout') }}</a></li>
               {% else %}
-              <li><a href="{{ url_for('login') }}">{{ _('Login') }}</a></li>
-              <li><a href="{{ url_for('register') }}">{{ _('Register') }}</a></li>
+              <li><a href="{{ url_for('auth.login') }}">{{ _('Login') }}</a></li>
+              <li><a href="{{ url_for('auth.register') }}">{{ _('Register') }}</a></li>
               {% endif %}
             </ul>
             {% endblock %}

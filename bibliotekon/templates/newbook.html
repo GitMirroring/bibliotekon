@@ -365,7 +365,7 @@ $(document).ready(function(){
  */
 function show_image(cover) {
   if (!document.getElementById('show_image')) {
-    image = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
+    image = $('<img id="show_image" style="max-height: 150px" src="' + {{ config['PREFIX'] }} + cover + '" />');
     fileupload_container = $('div').find('.fileupload');
     
     $('#hidden_cover').val(cover);
