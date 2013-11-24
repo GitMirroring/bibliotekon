@@ -365,7 +365,11 @@ $(document).ready(function(){
  */
 function show_image(cover) {
   if (!document.getElementById('show_image')) {
-    image = $('<img id="show_image" style="max-height: 150px" src="' + "{{ config['PREFIX'] }}" + cover + '" />');
+    urlRegex = /(https?:\/\/)+([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w\.-=?]*)*\/?/
+    if (!urlRegex.test(cover)) {
+      cover = "{{ config['PREFIX'] }}" + cover;
+    }
+    image = $('<img id="show_image" style="max-height: 150px" src="' + cover + '" />');
     fileupload_container = $('div').find('.fileupload');
     
     $('#hidden_cover').val(cover);
