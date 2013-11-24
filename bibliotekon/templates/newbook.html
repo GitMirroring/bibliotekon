@@ -278,7 +278,7 @@ $(document).ready(function(){
    */
   $('#book_isbn').on('blur', function(){
     var isbn = $('#book_isbn').val();
-    var jsonUrl = '/bookbyisbn/' + isbn;
+    var jsonUrl = "{{ config['PREFIX'] }}" + "/bookbyisbn/" + isbn;
     if (isbn.length > 0) {
       $.getJSON(
       jsonUrl,
@@ -365,7 +365,7 @@ $(document).ready(function(){
  */
 function show_image(cover) {
   if (!document.getElementById('show_image')) {
-    image = $('<img id="show_image" style="max-height: 150px" src="' + {{ config['PREFIX'] }} + cover + '" />');
+    image = $('<img id="show_image" style="max-height: 150px" src="' + "{{ config['PREFIX'] }}" + cover + '" />');
     fileupload_container = $('div').find('.fileupload');
     
     $('#hidden_cover').val(cover);

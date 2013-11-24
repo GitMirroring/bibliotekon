@@ -73,7 +73,7 @@
                 <img src="{{ url_for('static', filename='img/no_image_200x150.png') }}" />
               </div>
               <div class="fileupload-preview fileupload-exists thumbnail" style="max-width: 200px; max-height: 150px; line-height: 20px;">
-                <img style="max-height: 150px" src="{{ img }}" />
+                <img style="max-height: 150px" src="{{ config['PREFIX'] + img }}" />
               </div>
             </div>
 

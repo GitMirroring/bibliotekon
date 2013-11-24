@@ -247,7 +247,7 @@ class Book:
         self.subtitle = json['subtitle'] if 'subtitle' in json else None
         self.url = json['url'] if 'url' in json else None
         self.number_of_pages = json['number_of_pages'] if 'number_of_pages' in json else None
-        self.cover = json['cover'] if 'cover' in json else None
+        self.cover = json['cover']['large'] if 'cover' in json else None
         self.subjects = [ Subject.get_subject_from_dict(d['url'], d['name']) \
                               for d in json['subjects'] ]  \
                               if 'subjects' in json else None

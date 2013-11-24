@@ -54,12 +54,12 @@
              data-target=".nav-collapse">
             <span class="icon-th-list"></span>
           </a>
-          <a href="/" class="brand">Bibliotekon</a>
+          <a href="{{ config['PREFIX'] }}/" class="brand">Bibliotekon</a>
           <div class="nav-collapse collapse">
             <!-- You can change the items menu and organize these you like -->
             {% block nav %}
             <ul class="nav pull-left">
-              <li><a href="/">Home</a></li>
+              <li><a href="{{ config['PREFIX'] }}/">Home</a></li>
               {% if session['user_id'] %}
               <li><a href="{{ url_for('newbook') }}">{{ _('New book') }}</a></li>
               <li><a href="{{ url_for('userbooks') }}">{{ _('My books') }}</a></li>
