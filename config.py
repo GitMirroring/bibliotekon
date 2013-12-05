@@ -17,9 +17,9 @@
 # You should have received a copy of the GNU General Public License
 # along with Foobar.  If not, see <http://www.gnu.org/licenses/>.
 
-#import os
+import os
 
-#_basedir = os.path.abspath(os.path.dirname(__file__))
+_basedir = os.path.abspath(os.path.dirname(__file__))
 
 DEBUG = True
 SECRET_KEY = 'asdfñj asdfñj saljf lasjf lñasjf lasjfls'
@@ -30,8 +30,8 @@ LANGUAGES = {
     'es': 'Español'
     }
 
-# The application folder (relative path from run.py file).
-APP_FOLDER = 'bibliotekon'
+# The application folder (absolute path). (OLD - relative path from run.py file).
+APP_FOLDER = _basedir + '/bibliotekon'
 
 # If the app is installed inside of directory and it does not the root.
 PREFIX = ''
